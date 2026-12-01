@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Front-End 03 - Estilização com CSS3 &amp; Flexbox</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
+
+    <style>
+        :root {
+            --accent: #0284c7;
+            --accent-deep: #0369a1;
+            --accent-tint: rgba(2, 132, 199, 0.08);
+            --ink: #0f172a;
+            --ink-muted: #475569;
+            --glass-bg: rgba(255, 255, 255, 0.72);
+            --glass-strong: rgba(255, 255, 255, 0.88);
+            --glass-subtle: rgba(255, 255, 255, 0.52);
+            --glass-border: rgba(15, 23, 42, 0.14);
+            --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 1px 0 0 rgba(255, 255, 255, 0.7);
+            --glass-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Cantos retos absolutos em toda a interface */
+        *, *::before, *::after {
+            border-radius: 0 !important;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+            background-color: #eef4f9;
+            background-image:
+                radial-gradient(at 12% 8%, rgba(56, 189, 248, 0.22) 0px, transparent 48%),
+                radial-gradient(at 88% 14%, rgba(14, 165, 233, 0.16) 0px, transparent 45%),
+                radial-gradient(at 75% 85%, rgba(186, 230, 253, 0.35) 0px, transparent 52%),
+                linear-gradient(180deg, #f4f8fc 0%, #e6eff7 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, .navbar-brand { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        /* Barra Superior Liquid Glass Claro */
+        .site-navbar {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: var(--glass-highlight), 0 2px 12px rgba(15, 23, 42, 0.04);
+            height: 64px;
+        }
+        .site-navbar .navbar-brand { color: var(--ink); letter-spacing: -0.02em; }
+        .brand-dot { color: var(--accent); }
+
+        .breadcrumb-section {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 0.7rem 0;
+        }
+
+        .study-shell { padding: 2rem 0 4rem; }
+
+        /* Painéis Liquid Glass */
+        .study-hero-panel, .study-section-card, .study-sidecard {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(175%);
+            -webkit-backdrop-filter: blur(20px) saturate(175%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-highlight), var(--glass-shadow);
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .study-kicker {
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            background: rgba(2, 132, 199, 0.1);
+            border: 1px solid rgba(2, 132, 199, 0.3);
+            color: var(--accent-deep); font-weight: 700; font-size: 0.75rem;
+            padding: 0.32rem 0.75rem; margin-bottom: 0.85rem;
+            text-transform: uppercase; letter-spacing: 0.06em;
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        .study-hero-panel h1 { font-weight: 800; font-size: 1.85rem; color: var(--ink); letter-spacing: -0.02em; }
+
+        .study-summary {
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            border-left: 4px solid var(--accent);
+            padding: 1.25rem; margin: 1.25rem 0; font-size: 0.93rem; line-height: 1.65;
+            color: #1e293b;
+        }
+        .study-summary-label {
+            font-weight: 700; text-transform: uppercase; font-size: 0.74rem;
+            color: var(--accent-deep); margin-bottom: 0.5rem;
+            font-family: 'Roboto Mono', monospace; letter-spacing: 0.05em;
+        }
+
+        .study-meta-list {
+            display: flex; flex-wrap: wrap; gap: 1.25rem; font-size: 0.84rem;
+            color: var(--ink-muted); padding-top: 0.85rem;
+            border-top: 1px solid rgba(15, 23, 42, 0.1);
+        }
+        .study-meta-list span { display: flex; align-items: center; gap: 0.4rem; font-weight: 500; }
+
+        /* Cartão de Entrada da Aula Interativa */
+        .study-interactive-entry {
+            display: flex; align-items: center; gap: 1.25rem;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(224, 242, 254, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(190%);
+            -webkit-backdrop-filter: blur(22px) saturate(190%);
+            color: var(--ink); padding: 1.5rem; cursor: pointer;
+            border: 1px solid rgba(2, 132, 199, 0.45);
+            border-left: 5px solid var(--accent);
+            box-shadow: var(--glass-highlight), 0 10px 26px rgba(2, 132, 199, 0.12);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            margin-top: 1rem;
+        }
+        .study-interactive-entry:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-deep);
+            box-shadow: var(--glass-highlight), 0 14px 30px rgba(2, 132, 199, 0.2);
+        }
+        .study-interactive-entry__icon {
+            width: 56px; height: 56px;
+            background: rgba(2, 132, 199, 0.12);
+            border: 1px solid rgba(2, 132, 199, 0.35);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.65rem; color: var(--accent-deep); flex-shrink: 0;
+        }
+        .study-interactive-entry__eyebrow {
+            font-size: 0.72rem; text-transform: uppercase; color: var(--accent-deep);
+            font-weight: 700; letter-spacing: 0.08em; font-family: 'Roboto Mono', monospace;
+        }
+        .study-interactive-entry__title { font-size: 1.15rem; font-weight: 800; margin: 0.15rem 0; color: var(--ink); }
+        .study-interactive-entry__copy { font-size: 0.86rem; color: var(--ink-muted); }
+
+        /* Botões Padrão Liquid Glass */
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            color: var(--ink); font-weight: 600; font-size: 0.85rem;
+            padding: 0.45rem 0.9rem; cursor: pointer; transition: all 0.15s ease;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.96);
+            border-color: var(--accent);
+            color: var(--accent-deep);
+        }
+        .glass-btn:disabled { opacity: 0.4; cursor: default; }
+        .glass-btn-primary {
+            background: var(--accent);
+            border: 1px solid var(--accent-deep);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            color: #fff; font-weight: 700;
+        }
+        .glass-btn-primary:hover:not(:disabled) {
+            background: var(--accent-deep);
+            color: #fff;
+        }
+
+        /* Acordeão, Abas e Quiz */
+        .sec-toggle-btn {
+            width: 100%; display: flex; align-items: center; justify-content: space-between;
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid var(--glass-border);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            padding: 0.9rem 1.25rem; cursor: pointer; font-weight: 700; font-size: 0.98rem;
+            color: var(--ink); margin-top: 1rem; transition: all 0.15s ease;
+        }
+        .sec-toggle-btn:hover { background: rgba(255, 255, 255, 0.9); border-color: var(--accent); }
+        .sec-toggle-btn.aberto {
+            background: rgba(224, 242, 254, 0.75);
+            border-color: rgba(2, 132, 199, 0.45);
+            color: var(--accent-deep);
+        }
+        .sec-corpo {
+            display: none;
+            border: 1px solid rgba(2, 132, 199, 0.35);
+            border-top: none;
+            padding: 1.25rem;
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(14px);
+        }
+
+        .lab-tabs-bar {
+            display: flex; flex-wrap: wrap; gap: 0.4rem;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.16);
+            padding-bottom: 0.65rem; margin-bottom: 1rem;
+        }
+        .lab-tab-btn {
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(15, 23, 42, 0.16);
+            color: #1e293b; font-family: 'Roboto Mono', monospace;
+            font-size: 0.76rem; font-weight: 700;
+            padding: 0.42rem 0.75rem; cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .lab-tab-btn:hover { background: #fff; border-color: var(--accent); color: var(--accent-deep); }
+        .lab-tab-btn.active { background: var(--accent); border-color: var(--accent-deep); color: #fff; }
+        .lab-tab-panel { display: none; }
+        .lab-tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+        .mini-lab-box {
+            background: rgba(248, 250, 252, 0.88);
+            border: 1px solid rgba(15, 23, 42, 0.15);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.15rem; margin-top: 0.85rem;
+        }
+        .status-chip-test {
+            background: #fff; border: 1px solid rgba(15, 23, 42, 0.18);
+            padding: 0.35rem 0.65rem; font-family: 'Roboto Mono', monospace;
+            font-size: 0.76rem; font-weight: 700; cursor: pointer;
+        }
+        .status-chip-test:hover, .status-chip-test.selected {
+            background: #e0f2fe; border-color: var(--accent); color: var(--accent-deep);
+        }
+
+        .ex-item {
+            border: 1px solid var(--glass-border);
+            margin-bottom: 0.85rem;
+            background: rgba(255, 255, 255, 0.85);
+        }
+        .ex-header {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 0.85rem 1.15rem;
+            background: rgba(241, 245, 249, 0.75);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+        }
+        .ex-num {
+            width: 26px; height: 26px; background: var(--accent); color: #fff;
+            font-size: 0.75rem; font-weight: 700; font-family: 'Roboto Mono', monospace;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .ex-tipo {
+            font-size: 0.65rem; font-weight: 700; padding: 0.2em 0.55em;
+            text-transform: uppercase; font-family: 'Roboto Mono', monospace;
+            border: 1px solid currentColor;
+        }
+        .ex-tipo-teorico { background: rgba(219, 234, 254, 0.7); color: #1d4ed8; }
+        .ex-tipo-pratico { background: rgba(220, 252, 231, 0.7); color: #15803d; }
+        .ex-tipo-desafio { background: rgba(254, 243, 199, 0.7); color: #b45309; }
+        .ex-body { padding: 0.9rem 1.15rem; font-size: 0.9rem; line-height: 1.6; color: #1e293b; }
+
+        .quiz-q {
+            border: 1px solid var(--glass-border);
+            padding: 1.15rem 1.25rem; margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.85);
+        }
+        .quiz-q.acertou { border-color: #16a34a; background: rgba(240, 253, 244, 0.9); }
+        .quiz-q.errou { border-color: #dc2626; background: rgba(254, 242, 242, 0.9); }
+        .quiz-pergunta { font-weight: 600; margin-bottom: 0.75rem; display: flex; gap: 0.65rem; align-items: flex-start; color: var(--ink); }
+        .quiz-num {
+            width: 26px; height: 26px; background: var(--accent); color: #fff;
+            font-size: 0.75rem; font-weight: 700; font-family: 'Roboto Mono', monospace;
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .quiz-opcao {
+            display: flex; align-items: center; gap: 0.6rem; cursor: pointer;
+            padding: 0.55rem 0.8rem; font-size: 0.88rem;
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            background: rgba(255, 255, 255, 0.9); margin-bottom: 0.45rem;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .quiz-opcao:hover { border-color: var(--accent); background: #f0f9ff; }
+        .quiz-opcao.correta { background: #dcfce7; border-color: #16a34a; color: #15803d; font-weight: 600; }
+        .quiz-opcao.errada { background: #fee2e2; border-color: #dc2626; color: #dc2626; }
+        .quiz-explicacao {
+            display: none; margin-top: 0.65rem; padding: 0.7rem 0.9rem;
+            background: rgba(224, 242, 254, 0.65); border-left: 3px solid var(--accent);
+            font-size: 0.85rem; color: #0c4a6e;
+        }
+        .quiz-submit {
+            background: var(--accent); color: #fff; border: 1px solid var(--accent-deep);
+            padding: 0.65rem 1.75rem; font-weight: 700; cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+        .quiz-submit:hover { background: var(--accent-deep); }
+        .quiz-resultado { display: none; padding: 0.9rem; text-align: center; font-weight: 700; margin-top: 0.85rem; }
+        .quiz-resultado.bom { background: #dcfce7; color: #15803d; border: 1px solid #16a34a; }
+        .quiz-resultado.medio { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+        .quiz-resultado.ruim { background: #fee2e2; color: #dc2626; border: 1px solid #ef4444; }
+
+        .study-nav-card {
+            display: block; background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-highlight);
+            padding: 1.15rem 1.25rem; text-decoration: none; color: var(--ink);
+            transition: border-color 0.2s, transform 0.2s; height: 100%;
+        }
+        .study-nav-card:hover { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-2px); }
+
+        /* Barra Lateral */
+        .side-list-item {
+            display: block; padding: 0.65rem 0.85rem;
+            border: 1px solid rgba(15, 23, 42, 0.1);
+            margin-bottom: 0.4rem; text-decoration: none; font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.65); color: var(--ink);
+            transition: all 0.15s ease;
+        }
+        .side-list-item:hover:not(.disabled):not(.active) {
+            background: #fff; border-color: var(--accent); color: var(--accent-deep);
+        }
+        .side-list-item.active {
+            background: var(--accent); color: #fff; font-weight: 700; border-color: var(--accent-deep);
+        }
+
+        /* =========================================================================
+           MODAL TELA CHEIA — TEMA LIQUID GLASS CLARO & CANTOS RETOS
+           ========================================================================= */
+        #aulaModal {
+            display: none; position: fixed; inset: 0; z-index: 99999;
+            background-color: #eaf2f8;
+            background-image:
+                radial-gradient(at 15% 12%, rgba(56, 189, 248, 0.25) 0px, transparent 50%),
+                radial-gradient(at 85% 20%, rgba(125, 211, 252, 0.28) 0px, transparent 48%),
+                radial-gradient(at 50% 90%, rgba(224, 242, 254, 0.6) 0px, transparent 55%),
+                linear-gradient(180deg, #f1f7fc 0%, #e1ecf5 100%);
+            flex-direction: column; width: 100vw; height: 100dvh; color: var(--ink);
+        }
+
+        .rpg-topbar-row1 {
+            height: 60px;
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 1.25rem; flex-shrink: 0;
+        }
+        .rpg-brand-icon {
+            width: 38px; height: 38px;
+            background: rgba(2, 132, 199, 0.12);
+            border: 1px solid rgba(2, 132, 199, 0.35);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; color: var(--accent-deep);
+        }
+        .rpg-eyebrow {
+            font-family: 'Roboto Mono', monospace; font-size: 0.65rem; font-weight: 700;
+            color: var(--accent-deep); letter-spacing: 0.12em; text-transform: uppercase; display: block; line-height: 1.1;
+        }
+        .rpg-main-title { color: var(--ink); font-size: 0.98rem; font-weight: 800; margin: 0; }
+        .rpg-ctrl-group { display: flex; align-items: center; gap: 0.45rem; }
+        .rpg-btn-box {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            color: var(--ink); height: 34px; padding: 0 11px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-family: 'Roboto Mono', monospace; font-size: 0.8rem; font-weight: 700;
+            cursor: pointer; transition: all 0.15s;
+        }
+        .rpg-btn-box:hover:not(:disabled) { background: #fff; border-color: var(--accent); color: var(--accent-deep); }
+        .rpg-btn-box:disabled { opacity: 0.35; cursor: default; }
+        .rpg-zoom-box {
+            display: flex; align-items: center;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(15, 23, 42, 0.18); height: 34px; overflow: hidden;
+        }
+        .rpg-zoom-btn { background: none; border: none; color: var(--ink); width: 28px; height: 100%; font-weight: 700; cursor: pointer; }
+        .rpg-zoom-btn:hover { background: rgba(2, 132, 199, 0.1); color: var(--accent-deep); }
+        .rpg-zoom-val {
+            font-family: 'Roboto Mono', monospace; font-size: 0.76rem; font-weight: 700;
+            color: var(--accent-deep); padding: 0 8px;
+            border-left: 1px solid rgba(15, 23, 42, 0.14);
+            border-right: 1px solid rgba(15, 23, 42, 0.14);
+        }
+
+        .rpg-topbar-row2 {
+            height: 52px;
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 1.5rem; gap: 1.25rem; flex-shrink: 0;
+        }
+        .rpg-phase-label {
+            font-family: 'Roboto Mono', monospace; font-size: 0.73rem; font-weight: 700;
+            letter-spacing: 0.05em; color: #334155; white-space: nowrap; min-width: 250px;
+        }
+        .rpg-phase-label .f-num { color: var(--accent-deep); }
+        .rpg-track-wrapper {
+            flex: 1; position: relative; height: 36px; display: flex; align-items: center;
+            max-width: 680px; margin: 0 auto;
+        }
+        .rpg-track-bg {
+            position: absolute; left: 0; right: 0; height: 5px;
+            background: rgba(15, 23, 42, 0.14); top: 50%; transform: translateY(-50%);
+        }
+        .rpg-track-fill {
+            position: absolute; left: 0; height: 5px; width: 0%;
+            background: linear-gradient(90deg, #0284c7, #0ea5e9);
+            top: 50%; transform: translateY(-50%);
+            transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .rpg-nodes-list {
+            position: relative; z-index: 2; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .rpg-node {
+            width: 12px; height: 12px;
+            background: #fff; border: 2px solid #94a3b8;
+            cursor: pointer; transition: all 0.2s; padding: 0;
+        }
+        .rpg-node.completed { background: #f59e0b; border-color: #b45309; }
+        .rpg-node.current { width: 16px; height: 16px; background: var(--accent); border: 2px solid #0f172a; }
+
+        .minecraft-walker {
+            position: absolute; top: -14px; left: 0%;
+            transform: translateX(-50%);
+            z-index: 5; pointer-events: none;
+            transition: left 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.25));
+        }
+        .minecraft-walker.jumping svg { animation: mcJump 0.35s ease; }
+        @keyframes mcJump {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-9px) rotate(4deg); }
+        }
+
+        .rpg-stats-panel { display: flex; align-items: center; gap: 1rem; white-space: nowrap; }
+        .rpg-xp-wrap { display: flex; align-items: center; gap: 0.45rem; }
+        .rpg-xp-text { font-family: 'Roboto Mono', monospace; font-size: 0.72rem; font-weight: 700; color: var(--accent-deep); }
+        .rpg-xp-bar { width: 90px; height: 8px; background: rgba(15, 23, 42, 0.12); overflow: hidden; border: 1px solid rgba(15, 23, 42, 0.18); }
+        .rpg-xp-fill { height: 100%; width: 11%; background: var(--accent); transition: width 0.35s ease; }
+        .rpg-coin-pill { display: flex; align-items: center; gap: 0.35rem; font-family: 'Roboto Mono', monospace; font-size: 0.88rem; font-weight: 800; color: #b45309; }
+        .rpg-coin-icon {
+            width: 20px; height: 20px;
+            background: #f59e0b; border: 1px solid #b45309;
+            color: #fff; font-size: 0.72rem; font-weight: 900;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        /* Área dos Slides */
+        .slide-deck-container { flex: 1; display: flex; flex-direction: column; overflow-y: auto; padding: 1.75rem 1rem 2.25rem; }
+        .slide-card {
+            display: none; max-width: 960px; width: 100%; margin: 0 auto;
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(24px) saturate(185%);
+            -webkit-backdrop-filter: blur(24px) saturate(185%);
+            border: 1px solid rgba(15, 23, 42, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 16px 40px rgba(15, 23, 42, 0.08);
+            padding: 2rem; color: var(--ink);
+        }
+        .slide-card.active { display: block; animation: fadeIn 0.22s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .fase-badge {
+            display: inline-block;
+            background: rgba(2, 132, 199, 0.1);
+            color: var(--accent-deep);
+            border: 1px solid rgba(2, 132, 199, 0.32);
+            font-family: 'Roboto Mono', monospace; font-size: 0.73rem; font-weight: 700;
+            padding: 0.22rem 0.65rem; margin-bottom: 0.65rem;
+        }
+
+        .simulador-box {
+            background: rgba(248, 250, 252, 0.82);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            padding: 1.25rem; margin-top: 1rem;
+        }
+
+        .slide-nav-bar { max-width: 960px; width: 100%; margin: 1.25rem auto 0; display: flex; align-items: center; justify-content: space-between; }
+
+        .console-box {
+            background: #f8fafc;
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            border-left: 3px solid var(--accent);
+            padding: 0.85rem 1rem; font-family: 'Roboto Mono', monospace; font-size: 0.8rem;
+            color: #0f172a; white-space: pre-wrap; line-height: 1.55;
+        }
+        .glass-subcard {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            padding: 0.9rem 1rem;
+        }
+
+        /* Box Model Visual Stage */
+        .bm-stage {
+            background: #fef3c7; border: 1px dashed #d97706;
+            display: flex; align-items: center; justify-content: center;
+            min-height: 195px; padding: 12px; position: relative;
+        }
+        .bm-box-inner {
+            background: #bae6fd; color: #0c4a6e;
+            font-family: 'Roboto Mono', monospace; font-size: 0.78rem; font-weight: 700;
+            text-align: center; transition: all 0.15s ease;
+        }
+        .bm-content-core {
+            background: #0284c7; color: #fff; padding: 10px 8px;
+        }
+
+        /* Flexbox Playground Stage */
+        .flex-stage {
+            background: #ffffff; border: 2px solid var(--accent);
+            min-height: 185px; padding: 12px;
+            display: flex; transition: all 0.2s ease;
+            overflow: auto;
+        }
+        .flex-chip {
+            background: #0284c7; color: #fff; border: 1px solid #0369a1;
+            font-family: 'Roboto Mono', monospace; font-weight: 800; font-size: 0.85rem;
+            padding: 12px 18px; display: flex; align-items: center; justify-content: center;
+            min-width: 56px;
+        }
+        .flex-chip.alt1 { background: #0ea5e9; border-color: #0284c7; }
+        .flex-chip.alt2 { background: #0369a1; border-color: #0c4a6e; }
+
+        /* Display Stage */
+        .disp-stage {
+            background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.2);
+            padding: 12px; min-height: 130px;
+        }
+        .disp-item {
+            background: #e0f2fe; border: 2px solid var(--accent); color: var(--accent-deep);
+            font-family: 'Roboto Mono', monospace; font-weight: 700; font-size: 0.78rem;
+            padding: 8px 12px; margin: 4px;
+        }
+
+        /* Responsive Viewport Mock */
+        .vp-frame {
+            margin: 0 auto; background: #ffffff; border: 2px solid var(--ink);
+            transition: width 0.3s ease; overflow: hidden;
+        }
+        .vp-topbar {
+            background: #0f172a; color: #fff; padding: 0.45rem 0.75rem;
+            display: flex; justify-content: space-between; align-items: center;
+            font-family: 'Roboto Mono', monospace; font-size: 0.72rem;
+        }
+        .vp-cards {
+            display: flex; flex-wrap: wrap; gap: 8px; padding: 10px;
+        }
+        .vp-card {
+            background: #f0f9ff; border: 1px solid rgba(2, 132, 199, 0.35);
+            padding: 10px; font-size: 0.76rem; flex: 1 1 140px;
+        }
+
+        .finish-portal-box {
+            background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(224,242,254,0.85));
+            border: 1px solid rgba(2, 132, 199, 0.45);
+            box-shadow: inset 0 1px 0 #fff;
+            padding: 2rem; text-align: center;
+        }
+        .next-lesson-cta {
+            display: inline-flex; align-items: center; gap: 0.75rem;
+            background: var(--accent); border: 1px solid var(--accent-deep);
+            color: #fff; font-weight: 700; font-size: 0.98rem;
+            padding: 0.8rem 1.75rem; text-decoration: none;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+            transition: background 0.18s;
+        }
+        .next-lesson-cta:hover { background: var(--accent-deep); color: #fff; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar site-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="../index.html">Prof. Flávio<span class="brand-dot">.</span></a>
+        <a href="../index.html" class="glass-btn"><i class="bi bi-grid"></i> Portal de Aulas</a>
+    </div>
+</nav>
+
+<div class="breadcrumb-section">
+    <div class="container">
+        <ol class="breadcrumb mb-0 small">
+            <li class="breadcrumb-item"><a href="../index.html" class="text-decoration-none text-dark fw-medium">Início</a></li>
+            <li class="breadcrumb-item"><a href="../index.html#trilha-frontend" class="text-decoration-none text-dark fw-medium">Desenvolvimento Front-End</a></li>
+            <li class="breadcrumb-item active text-primary fw-semibold">Aula 03: Estilização com CSS3 &amp; Flexbox</li>
+        </ol>
+    </div>
+</div>
+
+<main class="container study-shell">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="study-hero-panel">
+                <span class="study-kicker"><i class="bi bi-filetype-css"></i> Front-End • Aula 03 (Completa)</span>
+                <h1>Estilização com CSS3 &amp; Flexbox</h1>
+                <p class="text-secondary mb-0">Domine o visual e o layout moderno da Web em 8 laboratórios interativos: seletores e especificidade, Box Model com <code>box-sizing: border-box</code>, variáveis CSS (<code>:root</code>), propriedades <code>display</code>, alinhamento completo com <strong>Flexbox</strong> (eixo principal e cruzado), itens flexíveis e design responsivo com <code>@media</code>.</p>
+
+                <div class="study-summary">
+                    <div class="study-summary-label">Resumo da Aula</div>
+                    <p class="mb-2">O <strong>CSS3</strong> (<em>Cascading Style Sheets</em>) separa o conteúdo (HTML) da apresentação visual. Compreender a <strong>cascata</strong>, a <strong>especificidade dos seletores</strong> e o <strong>Box Model</strong> (<code>content</code>, <code>padding</code>, <code>border</code> e <code>margin</code>) elimina os mistérios de espaçamento e sobreposição de regras.</p>
+                    <p class="mb-0">Na segunda metade da aula, você vai dominar o <strong>Flexbox</strong> (<code>display: flex</code>) — o sistema de layout unidimensional que permite criar barras de navegação, centralização perfeita, grades flexíveis com <code>flex-wrap</code> e páginas que se adaptam suavemente do desktop ao celular.</p>
+                </div>
+
+                <div class="study-meta-list">
+                    <span><i class="bi bi-layers text-primary"></i> 9 Fases (8 Laboratórios + Portal)</span>
+                    <span><i class="bi bi-layout-three-columns text-primary"></i> Playgrounds de Box Model, Flexbox &amp; @media</span>
+                    <span><i class="bi bi-check2-square text-primary"></i> Quiz Completo (8 Questões)</span>
+                </div>
+            </section>
+
+            <section class="study-section-card" id="conteudo-estudo">
+                <h2 class="h5 fw-bold mb-1">A Jornada do Front-End — Aula 03</h2>
+                <p class="small text-secondary mb-2">Clique abaixo para abrir a aula interativa em tela cheia com 8 laboratórios ao vivo de CSS3 e Flexbox.</p>
+
+                <div class="study-interactive-entry" onclick="abrirModalAula()" role="button" tabindex="0">
+                    <div class="study-interactive-entry__icon"><i class="bi bi-filetype-css"></i></div>
+                    <div class="flex-grow-1">
+                        <div class="study-interactive-entry__eyebrow">Front-End • 8 Laboratórios Interativos</div>
+                        <div class="study-interactive-entry__title">Design de Interfaces: Do Box Model ao Flexbox Responsivo</div>
+                        <div class="study-interactive-entry__copy">Explore Seletores, Especificidade, Box Model, Variáveis CSS, Flex Container, Flex Items e Media Queries.</div>
+                    </div>
+                    <i class="bi bi-box-arrow-up-right fs-4 text-primary"></i>
+                </div>
+
+                <!-- Atividades Práticas com Múltiplas Abas -->
+                <button class="sec-toggle-btn aberto" onclick="toggleSecao('secao-exercicios', this)">
+                    <span><i class="bi bi-sliders me-2 text-primary"></i> Atividades Práticas com Múltiplas Abas (CSS3 &amp; Flexbox)</span>
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+                <div id="secao-exercicios" class="sec-corpo" style="display: block;">
+                    <div class="lab-tabs-bar" role="tablist">
+                        <button class="lab-tab-btn active" id="tabBtn1" onclick="ativarAbaAtividade(1)">01. Box Model</button>
+                        <button class="lab-tab-btn" id="tabBtn2" onclick="ativarAbaAtividade(2)">02. Especificidade</button>
+                        <button class="lab-tab-btn" id="tabBtn3" onclick="ativarAbaAtividade(3)">03. Receitas Flex</button>
+                        <button class="lab-tab-btn" id="tabBtn4" onclick="ativarAbaAtividade(4)">04. Desafio VS Code</button>
+                    </div>
+
+                    <!-- ABA 1: CALCULADORA BOX MODEL -->
+                    <div class="lab-tab-panel active" id="tabPanel1">
+                        <div class="ex-item mb-0">
+                            <div class="ex-header">
+                                <span class="ex-num">1</span>
+                                <span class="ex-tipo ex-tipo-pratico">Calculadora Real</span>
+                                <h4 class="h6 mb-0 fw-bold">Largura Total: <code>content-box</code> vs <code>border-box</code></h4>
+                            </div>
+                            <div class="ex-body">
+                                <p class="mb-2">Altere os valores abaixo e observe por que <code>box-sizing: border-box</code> evita que cartões estourem a largura do container:</p>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-sm-4">
+                                        <label class="small fw-bold font-monospace">width (px)</label>
+                                        <input type="number" class="form-control form-control-sm" id="calcW" value="240" min="100" max="600" oninput="calcBoxModel()">
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <label class="small fw-bold font-monospace">padding (px)</label>
+                                        <input type="number" class="form-control form-control-sm" id="calcP" value="20" min="0" max="80" oninput="calcBoxModel()">
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <label class="small fw-bold font-monospace">border (px)</label>
+                                        <input type="number" class="form-control form-control-sm" id="calcB" value="4" min="0" max="20" oninput="calcBoxModel()">
+                                    </div>
+                                </div>
+                                <div class="console-box" id="calcBoxOut"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 2: DUELO DE ESPECIFICIDADE -->
+                    <div class="lab-tab-panel" id="tabPanel2">
+                        <div class="ex-item mb-0">
+                            <div class="ex-header">
+                                <span class="ex-num">2</span>
+                                <span class="ex-tipo ex-tipo-teorico">Cascata CSS</span>
+                                <h4 class="h6 mb-0 fw-bold">Qual Regra CSS Vence o Duelo?</h4>
+                            </div>
+                            <div class="ex-body">
+                                <p class="mb-2">Selecione um conflito abaixo para ver a pontuação <code>(ID, Classe, Elemento)</code> e qual cor será aplicada ao parágrafo:</p>
+                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                    <button class="status-chip-test selected" id="spChip1" onclick="testarEspec(1)">p vs .aviso</button>
+                                    <button class="status-chip-test" id="spChip2" onclick="testarEspec(2)">.card .aviso vs #principal</button>
+                                    <button class="status-chip-test" id="spChip3" onclick="testarEspec(3)">Mesmo peso (Ordem)</button>
+                                </div>
+                                <div class="mini-lab-box small text-dark" id="especOut"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 3: RECEITAS FLEXBOX -->
+                    <div class="lab-tab-panel" id="tabPanel3">
+                        <div class="ex-item mb-0">
+                            <div class="ex-header">
+                                <span class="ex-num">3</span>
+                                <span class="ex-tipo ex-tipo-pratico">Padrões Reais</span>
+                                <h4 class="h6 mb-0 fw-bold">4 Receitas de Flexbox Usadas Todo Dia</h4>
+                            </div>
+                            <div class="ex-body">
+                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                    <button class="status-chip-test selected" id="recChip1" onclick="verReceitaFlex(1)">Centralização Perfeita</button>
+                                    <button class="status-chip-test" id="recChip2" onclick="verReceitaFlex(2)">Navbar (Logo + Links)</button>
+                                    <button class="status-chip-test" id="recChip3" onclick="verReceitaFlex(3)">Grade Responsiva</button>
+                                    <button class="status-chip-test" id="recChip4" onclick="verReceitaFlex(4)">Card com Rodapé Alinhado</button>
+                                </div>
+                                <div class="console-box" id="recFlexOut"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 4: DESAFIO VS CODE -->
+                    <div class="lab-tab-panel" id="tabPanel4">
+                        <div class="ex-item mb-0">
+                            <div class="ex-header">
+                                <span class="ex-num">4</span>
+                                <span class="ex-tipo ex-tipo-desafio">Desafio Prático</span>
+                                <h4 class="h6 mb-0 fw-bold">Missão VS Code: Navbar + 3 Cards Flexíveis</h4>
+                            </div>
+                            <div class="ex-body">
+                                <ol class="mb-0">
+                                    <li>No seu <code>style.css</code>, comece com <code>* { box-sizing: border-box; margin: 0; padding: 0; }</code> e defina variáveis de cor em <code>:root</code>.</li>
+                                    <li>Crie uma barra <code>&lt;header&gt;</code> com <code>display: flex; justify-content: space-between; align-items: center;</code> separando o logo à esquerda e o menu <code>&lt;nav&gt;</code> à direita.</li>
+                                    <li>Crie um container <code>.cards</code> com <code>display: flex; flex-wrap: wrap; gap: 16px;</code> e 3 cartões com <code>flex: 1 1 260px;</code>.</li>
+                                    <li>Redimensione a janela do navegador (ou pressione <code>F12</code>) e veja os cartões quebrarem automaticamente de 3 colunas para 1 coluna no celular!</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz -->
+                <button class="sec-toggle-btn" onclick="toggleSecao('secao-quiz', this)">
+                    <span><i class="bi bi-patch-question me-2 text-primary"></i> Quiz Completo de Validação (8 Questões)</span>
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+                <div id="secao-quiz" class="sec-corpo">
+                    <div class="quiz-q" data-index="1">
+                        <div class="quiz-pergunta"><span class="quiz-num">1</span><span>Qual é a forma mais recomendada em projetos profissionais para conectar o CSS ao HTML?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q1" data-correct="true"> <span>Arquivo externo <code>style.css</code> ligado via <code>&lt;link rel="stylesheet" href="style.css"&gt;</code> no <code>&lt;head&gt;</code>.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q1" data-correct="false"> <span>Repetir <code>style="..."</code> em todas as tags do arquivo HTML.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q1" data-correct="false"> <span>Colocar todo o CSS dentro do atributo <code>alt</code> das imagens.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> O CSS externo facilita a manutenção, permite reaproveitar o mesmo estilo em várias páginas e aproveita o Web Cache do navegador.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="2">
+                        <div class="quiz-pergunta"><span class="quiz-num">2</span><span>Entre os seletores abaixo apontando para o mesmo elemento, qual possui a <strong>maior especificidade</strong>?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q2" data-correct="false"> <span><code>p</code> (seletor de elemento)</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q2" data-correct="false"> <span><code>.destaque</code> (seletor de classe)</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q2" data-correct="true"> <span><code>#aviso-principal</code> (seletor de ID)</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> A hierarquia de especificidade é: <code>#id (1,0,0)</code> &gt; <code>.classe (0,1,0)</code> &gt; <code>elemento (0,0,1)</code>.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="3">
+                        <div class="quiz-pergunta"><span class="quiz-num">3</span><span>No Box Model do CSS, qual é a diferença entre <code>padding</code> e <code>margin</code>?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q3" data-correct="true"> <span><code>padding</code> é o espaçamento <strong>interno</strong> (entre o conteúdo e a borda); <code>margin</code> é o espaçamento <strong>externo</strong> (fora da borda, afastando outros elementos).</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q3" data-correct="false"> <span><code>padding</code> muda a cor da fonte e <code>margin</code> muda o tipo de letra.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q3" data-correct="false"> <span>Não existe diferença entre eles.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> O fundo do elemento preenche o conteúdo e o <code>padding</code>, mas nunca a <code>margin</code>.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="4">
+                        <div class="quiz-pergunta"><span class="quiz-num">4</span><span>O que a regra <code>box-sizing: border-box;</code> faz com um elemento de <code>width: 300px; padding: 20px; border: 5px solid;</code>?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q4" data-correct="false"> <span>Faz o elemento crescer para 350px de largura total.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q4" data-correct="true"> <span>Mantém a largura total exatamente em <strong>300px</strong>, incluindo o <code>padding</code> e a <code>border</code> dentro dessa medida.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q4" data-correct="false"> <span>Apaga a borda do elemento.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> Por isso <code>box-sizing: border-box</code> é considerado padrão de ouro em praticamente todo projeto CSS moderno.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="5">
+                        <div class="quiz-pergunta"><span class="quiz-num">5</span><span>Em um container com <code>display: flex; flex-direction: row;</code>, qual propriedade alinha os itens ao longo do <strong>eixo principal (horizontal)</strong>?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q5" data-correct="true"> <span><code>justify-content</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q5" data-correct="false"> <span><code>align-items</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q5" data-correct="false"> <span><code>font-weight</code></span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> <code>justify-content</code> sempre atua no eixo principal (<em>Main Axis</em>), enquanto <code>align-items</code> atua no eixo cruzado (<em>Cross Axis</em>).</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="6">
+                        <div class="quiz-pergunta"><span class="quiz-num">6</span><span>Para colocar o logotipo no canto esquerdo e os links de navegação no canto direito de uma navbar Flexbox, qual valor de <code>justify-content</code> devemos usar?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q6" data-correct="false"> <span><code>center</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q6" data-correct="true"> <span><code>space-between</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q6" data-correct="false"> <span><code>flex-start</code></span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> <code>space-between</code> encosta o primeiro item no início, o último no fim e distribui o espaço restante entre eles.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="7">
+                        <div class="quiz-pergunta"><span class="quiz-num">7</span><span>Quando os cartões dentro de um container Flexbox não cabem mais em uma única linha no celular, qual propriedade permite que eles quebrem para a linha de baixo?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q7" data-correct="true"> <span><code>flex-wrap: wrap;</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q7" data-correct="false"> <span><code>display: none;</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q7" data-correct="false"> <span><code>overflow: hidden;</code></span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> Por padrão o Flexbox usa <code>nowrap</code>; ativar <code>flex-wrap: wrap</code> torna a grade fluida e responsiva.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="8">
+                        <div class="quiz-pergunta"><span class="quiz-num">8</span><span>Qual recurso do CSS3 permite aplicar regras específicas apenas quando a largura da tela for menor ou igual a 768px (tablets e celulares)?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q8" data-correct="false"> <span><code>:hover</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q8" data-correct="true"> <span><code>@media (max-width: 768px) { ... }</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q8" data-correct="false"> <span><code>@import "mobile";</code></span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> Media Queries (<code>@media</code>) adaptam direção do Flexbox, tamanhos de fonte e espaçamentos conforme o tamanho da tela.</div>
+                    </div>
+
+                    <button class="quiz-submit" onclick="verificarQuiz()">Verificar Respostas</button>
+                    <div id="quiz-resultado-geral" class="quiz-resultado"></div>
+                </div>
+            </section>
+
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <a href="frontend-aula-02.html" class="study-nav-card">
+                        <span class="small text-muted d-block"><i class="bi bi-arrow-left"></i> Aula Anterior</span>
+                        <strong>Front-End 02 — Estrutura HTML5 Semântica</strong>
+                    </a>
+                </div>
+                <div class="col-sm-6">
+                    <a href="../EducacaoDigital/aula-05.html" class="study-nav-card text-sm-end">
+                        <span class="small text-muted d-block">Conexão Prática JS/DOM <i class="bi bi-arrow-right"></i></span>
+                        <strong>Educação Digital 05 — Página Web: Do Zero à Interação</strong>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <section class="study-sidecard">
+                <h3 class="h6 fw-bold mb-1 text-primary"><i class="bi bi-layers-fill me-1"></i> Componente: Front-End</h3>
+                <p class="small text-secondary mb-3">Fundamentos da Web e construção de interfaces.</p>
+                <div class="mb-3">
+                    <a href="frontend-aula-01.html" class="side-list-item">
+                        01. Como a Internet Funciona (Web &amp; HTTP)
+                    </a>
+                    <a href="frontend-aula-02.html" class="side-list-item">
+                        02. Estrutura HTML5 Semântica
+                    </a>
+                    <a href="frontend-aula-03.html" class="side-list-item active">
+                        03. Estilização com CSS3 &amp; Flexbox
+                    </a>
+                </div>
+                <a href="../index.html" class="glass-btn w-100 justify-content-center">
+                    <i class="bi bi-grid"></i> Ver Todas as Divisões
+                </a>
+            </section>
+
+            <section class="study-sidecard">
+                <h3 class="h6 fw-bold mb-2"><i class="bi bi-list-check text-primary me-1"></i> Roteiro das 8 Estações</h3>
+                <ol class="small text-secondary ps-3 mb-0" style="line-height: 1.75;">
+                    <li>Anatomia CSS3 &amp; Formas de Conexão</li>
+                    <li>Seletores, Cascata &amp; Especificidade</li>
+                    <li>Box Model Interativo &amp; border-box</li>
+                    <li>Variáveis CSS (:root) &amp; Unidades (px/rem)</li>
+                    <li>Display: block, inline, inline-block &amp; flex</li>
+                    <li>Playground de Flex Container (Eixos &amp; Gap)</li>
+                    <li>Laboratório de Flex Items (grow, order, self)</li>
+                    <li>Layouts Reais &amp; Responsividade (@media)</li>
+                </ol>
+            </section>
+        </div>
+    </div>
+</main>
+
+<!-- =========================================================================
+     MODAL TELA CHEIA — TEMA LIQUID GLASS CLARO & CANTOS RETOS
+     ========================================================================= -->
+<div id="aulaModal">
+    
+    <!-- FAIXA 1 DO TOPO -->
+    <div class="rpg-topbar-row1">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rpg-brand-icon"><i class="bi bi-filetype-css"></i></div>
+            <div>
+                <span class="rpg-eyebrow">FRONT-END • AULA 03 INTERATIVA</span>
+                <h3 class="rpg-main-title">Estilização com CSS3 &amp; Flexbox — Layouts Modernos</h3>
+            </div>
+        </div>
+
+        <div class="rpg-ctrl-group">
+            <button class="rpg-btn-box" id="topBtnPrev" onclick="mudarSlide(-1)" disabled title="Fase Anterior">◀</button>
+            <span class="font-monospace small fw-bold text-dark px-2" id="topSlideCount">1 / 9</span>
+            <button class="rpg-btn-box" id="topBtnNext" onclick="mudarSlide(1)" title="Próxima Fase">▶</button>
+
+            <div class="rpg-zoom-box ms-2 d-none d-sm-flex">
+                <button class="rpg-zoom-btn" onclick="aulaFonte(-1)" title="Diminuir fonte">−</button>
+                <span class="rpg-zoom-val" id="aulaFonteVal">100%</span>
+                <button class="rpg-zoom-btn" onclick="aulaFonte(1)" title="Aumentar fonte">+</button>
+            </div>
+
+            <button class="rpg-btn-box ms-1" onclick="aulaModalFS()" title="Tela Cheia"><i class="bi bi-fullscreen" id="iconeFS"></i></button>
+            <button class="rpg-btn-box ms-1 text-danger border-danger" onclick="fecharModalAula()" title="Fechar"><i class="bi bi-x-lg"></i></button>
+        </div>
+    </div>
+
+    <!-- FAIXA 2 DO TOPO -->
+    <div class="rpg-topbar-row2">
+        <div class="rpg-phase-label">
+            FASE <span class="f-num" id="rpgPhaseNum">01</span> · <span id="rpgPhaseName">ANATOMIA DO CSS3</span>
+        </div>
+
+        <div class="rpg-track-wrapper">
+            <div class="rpg-track-bg"></div>
+            <div class="rpg-track-fill" id="rpgTrackFill"></div>
+
+            <!-- Personagem Voxel -->
+            <div class="minecraft-walker" id="mcWalker">
+                <svg width="26" height="30" viewBox="0 0 12 14" xmlns="http://www.w3.org/2000/svg" style="shape-rendering: crispEdges;">
+                    <rect x="3" y="0" width="6" height="2" fill="#f59e0b"/>
+                    <rect x="3" y="2" width="6" height="3" fill="#0284c7"/>
+                    <rect x="4" y="3" width="1" height="1" fill="#ffffff"/>
+                    <rect x="7" y="3" width="1" height="1" fill="#ffffff"/>
+                    <rect x="3" y="5" width="6" height="4" fill="#0369a1"/>
+                    <rect x="9" y="4" width="1" height="5" fill="#f59e0b"/>
+                    <rect x="4" y="9" width="1.5" height="4" fill="#0f172a"/>
+                    <rect x="6.5" y="9" width="1.5" height="4" fill="#0f172a"/>
+                </svg>
+            </div>
+
+            <div class="rpg-nodes-list" id="rpgNodesList">
+                <button class="rpg-node current" onclick="irParaSlide(0)" title="01. Anatomia CSS3"></button>
+                <button class="rpg-node" onclick="irParaSlide(1)" title="02. Seletores & Especificidade"></button>
+                <button class="rpg-node" onclick="irParaSlide(2)" title="03. Box Model Interativo"></button>
+                <button class="rpg-node" onclick="irParaSlide(3)" title="04. Variáveis CSS & Unidades"></button>
+                <button class="rpg-node" onclick="irParaSlide(4)" title="05. Display & Eixos Flex"></button>
+                <button class="rpg-node" onclick="irParaSlide(5)" title="06. Playground Flex Container"></button>
+                <button class="rpg-node" onclick="irParaSlide(6)" title="07. Laboratório Flex Items"></button>
+                <button class="rpg-node" onclick="irParaSlide(7)" title="08. Responsividade @media"></button>
+                <button class="rpg-node" onclick="irParaSlide(8)" title="09. Portal Final"></button>
+            </div>
+        </div>
+
+        <div class="rpg-stats-panel">
+            <div class="rpg-xp-wrap d-none d-md-flex">
+                <span class="rpg-xp-text">XP</span>
+                <div class="rpg-xp-bar">
+                    <div class="rpg-xp-fill" id="rpgXpFill"></div>
+                </div>
+            </div>
+            <div class="rpg-coin-pill">
+                <span class="rpg-coin-icon">$</span>
+                <span id="rpgCoinVal">30</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÁREA DOS SLIDES -->
+    <div class="slide-deck-container" id="slideDeckArea">
+
+        <!-- FASE 01: ANATOMIA DO CSS3 -->
+        <div class="slide-card active" data-title="ANATOMIA DO CSS3">
+            <span class="fase-badge">FASE 01 DE 09 • SINTAXE &amp; CONEXÃO</span>
+            <h2 class="h3 fw-bold mb-2">Como uma Regra CSS Funciona e Como Conectar ao HTML</h2>
+            <p class="small text-secondary">Toda regra CSS segue o padrão <code>seletor { propriedade: valor; }</code>. Compare abaixo as 3 maneiras de aplicar CSS em uma página:</p>
+
+            <div class="row g-3 mt-1">
+                <div class="col-md-4">
+                    <div class="glass-subcard h-100" style="border-top: 3px solid #16a34a;">
+                        <span class="badge bg-success font-monospace mb-2">1. Externo (Recomendado)</span>
+                        <p class="small text-secondary mb-2">Arquivo <code>style.css</code> separado e ligado no <code>&lt;head&gt;</code>:</p>
+                        <div class="console-box" style="font-size:0.72rem;">&lt;link rel="stylesheet"
+      href="style.css"&gt;</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-subcard h-100" style="border-top: 3px solid var(--accent);">
+                        <span class="badge bg-primary font-monospace mb-2">2. Interno (&lt;style&gt;)</span>
+                        <p class="small text-secondary mb-2">Útil para páginas únicas ou testes rápidos no <code>&lt;head&gt;</code>:</p>
+                        <div class="console-box" style="font-size:0.72rem;">&lt;style&gt;
+  h1 { color: #0284c7; }
+&lt;/style&gt;</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-subcard h-100" style="border-top: 3px solid #d97706;">
+                        <span class="badge bg-warning text-dark font-monospace mb-2">3. Inline (Evite)</span>
+                        <p class="small text-secondary mb-2">Direto na tag. Difícil de manter e sobrescreve o CSS externo:</p>
+                        <div class="console-box" style="font-size:0.72rem;">&lt;p style="color:red"&gt;
+  Texto
+&lt;/p&gt;</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FASE 02: SELETORES & ESPECIFICIDADE -->
+        <div class="slide-card" data-title="SELETORES & ESPECIFICIDADE">
+            <span class="fase-badge">FASE 02 DE 09 • CASCATA E PESO</span>
+            <h2 class="h3 fw-bold mb-2">Arena de Especificidade: Quem Vence no CSS?</h2>
+            <p class="small text-secondary">Quando duas regras disputam o mesmo elemento, o navegador calcula a especificidade <code>(ID, Classe, Elemento)</code>. Clique em um duelo abaixo:</p>
+
+            <div class="simulador-box">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button class="glass-btn glass-btn-primary btn-sm" onclick="dueloEspecificidade(1)">1. p vs .alerta</button>
+                    <button class="glass-btn btn-sm" onclick="dueloEspecificidade(2)">2. .card p vs #hero</button>
+                    <button class="glass-btn btn-sm" onclick="dueloEspecificidade(3)">3. .btn vs .btn:hover</button>
+                </div>
+                <div class="row g-3 align-items-stretch">
+                    <div class="col-md-6">
+                        <div class="console-box h-100" id="duelCode"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-subcard h-100" id="duelResult" style="border-left: 4px solid var(--accent);"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FASE 03: BOX MODEL INTERATIVO -->
+        <div class="slide-card" data-title="BOX MODEL INTERATIVO">
+            <span class="fase-badge">FASE 03 DE 09 • TUDO É UMA CAIXA</span>
+            <h2 class="h3 fw-bold mb-2">Laboratório do Box Model e <code>box-sizing: border-box</code></h2>
+            <p class="small text-secondary">Ajuste o <strong>padding</strong>, a <strong>border</strong> e alterne o <code>box-sizing</code> para ver a caixa mudar ao vivo:</p>
+
+            <div class="simulador-box">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-5">
+                        <label class="small fw-bold d-flex justify-content-between">
+                            <span>padding (interno):</span><span class="font-monospace text-primary" id="bmPVal">16px</span>
+                        </label>
+                        <input type="range" class="form-range" min="0" max="36" value="16" id="bmPRange" oninput="atualizarBoxModel()">
+
+                        <label class="small fw-bold d-flex justify-content-between mt-2">
+                            <span>border (borda):</span><span class="font-monospace text-primary" id="bmBVal">4px</span>
+                        </label>
+                        <input type="range" class="form-range" min="1" max="14" value="4" id="bmBRange" oninput="atualizarBoxModel()">
+
+                        <label class="small fw-bold d-flex justify-content-between mt-2">
+                            <span>margin (externo):</span><span class="font-monospace text-warning" id="bmMVal">12px</span>
+                        </label>
+                        <input type="range" class="form-range" min="0" max="28" value="12" id="bmMRange" oninput="atualizarBoxModel()">
+
+                        <div class="mt-2">
+                            <label class="small fw-bold font-monospace">box-sizing:</label>
+                            <select class="form-select form-select-sm bg-white" id="bmSizing" onchange="atualizarBoxModel()">
+                                <option value="border-box">border-box (Largura fixa em 220px)</option>
+                                <option value="content-box">content-box (Soma padding + border)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-7">
+                        <div class="bm-stage mb-2">
+                            <div class="bm-box-inner" id="bmPreviewBox" style="width:220px; padding:16px; border:4px solid #0369a1; margin:12px; box-sizing:border-box;">
+                                <div class="bm-content-core">CONTEÚDO</div>
+                            </div>
+                        </div>
+                        <div class="console-box py-2" id="bmSummary"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FASE 04: VARIÁVEIS CSS & UNIDADES -->
+        <div class="slide-card" data-title="VARIÁVEIS CSS & UNIDADES">
+            <span class="fase-badge">FASE 04 DE 09 • ESCALA E TEMAS</span>
+            <h2 class="h3 fw-bold mb-2">Variáveis em <code>:root</code> e Unidades Relativas (<code>rem</code> vs <code>px</code>)</h2>
+            <p class="small text-secondary">Variáveis CSS permitem trocar toda a identidade visual alterando 1 linha. Teste trocar o tema e a fonte raiz (<code>html font-size</code>):</p>
+
+            <div class="simulador-box">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-5">
+                        <div class="small fw-bold mb-1">1. Paleta via <code>--cor-primaria</code>:</div>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <button class="glass-btn btn-sm" onclick="trocarTemaVar('#0284c7', '#e0f2fe', 'Oceano')">Azul Tech</button>
+                            <button class="glass-btn btn-sm" onclick="trocarTemaVar('#15803d', '#dcfce7', 'Agro')">Verde Campo</button>
+                            <button class="glass-btn btn-sm" onclick="trocarTemaVar('#b45309', '#fef3c7', 'Solar')">Âmbar</button>
+                        </div>
+                        <label class="small fw-bold d-flex justify-content-between">
+                            <span>2. Fonte Raiz (1rem =):</span>
+                            <span class="font-monospace text-primary" id="remRootVal">16px</span>
+                        </label>
+                        <input type="range" class="form-range" min="12" max="24" value="16" id="remRootRange" oninput="atualizarRemDemo()">
+                    </div>
+                    <div class="col-md-7">
+                        <div class="p-3 border" id="varDemoCard" style="background:#e0f2fe; border-color:#0284c7 !important; border-left:5px solid #0284c7 !important;">
+                            <div class="fw-bold mb-1" id="varDemoTitle" style="color:#0284c7; font-size:20px;">Título em 1.25rem (20px)</div>
+                            <p class="mb-2 text-dark" id="varDemoText" style="font-size:16px;">Texto em <strong>1rem</strong> cresce junto com as preferências de acessibilidade do usuário!</p>
+                            <div class="small text-secondary font-monospace">Fixo em 14px: nunca muda (14px)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FASE 05: DISPLAY & EIXOS DO FLEXBOX -->
+        <div class="slide-card" data-title="DISPLAY E EIXOS FLEXBOX">
+            <span class="fase-badge">FASE 05 DE 09 • FLUXO DO LAYOUT</span>
+            <h2 class="h3 fw-bold mb-2">De <code>block</code> e <code>inline</code> até <code>display: flex</code></h2>
+            <p class="small text-secondary">Veja na prática como o navegador organiza 3 elementos conforme a propriedade <code>display</code>:</p>
+
+            <div class="simulador-box">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button class="glass-btn btn-sm" id="dpBlock" onclick="simularDisplay('block')">display: block</button>
+                    <button class="glass-btn btn-sm" id="dpInline" onclick="simularDisplay('inline')">display: inline</button>
+                    <button class="glass-btn btn-sm" id="dpInlineBlock" onclick="simularDisplay('inline-block')">display: inline-block</button>
+                    <button class="glass-btn glass-btn-primary btn-sm" id="dpFlex" onclick="simularDisplay('flex')">display: flex</button>
+                </div>
+
+                <div class="disp-stage mb-2" id="dispStage">
+                    <div class="disp-item">Item A</div>
+                    <div class="disp-item">Item B</div>
+                    <div class="disp-item">Item C</div>
+                </div>
+                <div class="glass-subcard small text-dark" id="dispDesc"></div>
+            </div>
+        </div>
+
+        <!-- FASE 06: PLAYGROUND INTERATIVO DE FLEX CONTAINER -->
+        <div class="slide-card" data-title="PLAYGROUND FLEX CONTAINER">
+            <span class="fase-badge">FASE 06 DE 09 • CONTROLE TOTAL DO CONTAINER</span>
+            <h2 class="h3 fw-bold mb-2">Laboratório Interativo: <code>flex-direction</code>, <code>justify-content</code> e <code>align-items</code></h2>
+            <p class="small text-secondary">Combine as propriedades do <strong>Flex Container</strong> abaixo e veja o posicionamento e o código CSS gerados em tempo real:</p>
+
+            <div class="simulador-box">
+                <div class="row g-2 mb-3">
+                    <div class="col-6 col-md-3">
+                        <label class="small fw-bold font-monospace">flex-direction</label>
+                        <select class="form-select form-select-sm bg-white" id="fxDir" onchange="atualizarFlexLab()">
+                            <option value="row">row (linha)</option>
+                            <option value="row-reverse">row-reverse</option>
+                            <option value="column">column (coluna)</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="small fw-bold font-monospace">justify-content</label>
+                        <select class="form-select form-select-sm bg-white" id="fxJustify" onchange="atualizarFlexLab()">
+                            <option value="flex-start">flex-start</option>
+                            <option value="center">center</option>
+                            <option value="flex-end">flex-end</option>
+                            <option value="space-between" selected>space-between</option>
+                            <option value="space-around">space-around</option>
+                            <option value="space-evenly">space-evenly</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="small fw-bold font-monospace">align-items</label>
+                        <select class="form-select form-select-sm bg-white" id="fxAlign" onchange="atualizarFlexLab()">
+                            <option value="center" selected>center</option>
+                            <option value="flex-start">flex-start</option>
+                            <option value="flex-end">flex-end</option>
+                            <option value="stretch">stretch</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="small fw-bold font-monospace">gap (espaço)</label>
+                        <select class="form-select form-select-sm bg-white" id="fxGap" onchange="atualizarFlexLab()">
+                            <option value="8px">8px</option>
+                            <option value="16px" selected>16px</option>
+                            <option value="28px">28px</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex-stage mb-2" id="flexStage">
+                    <div class="flex-chip">01</div>
+                    <div class="flex-chip alt1">02</div>
+                    <div class="flex-chip alt2">03</div>
+                </div>
+                <div class="console-box py-2" id="flexCodeOut"></div>
+            </div>
+        </div>
+
+        <!-- FASE 07: FLEX ITEMS -->
+        <div class="slide-card" data-title="PROPRIEDADES DOS FLEX ITEMS">
+            <span class="fase-badge">FASE 07 DE 09 • FILHOS FLEXÍVEIS</span>
+            <h2 class="h3 fw-bold mb-2">Controlando Itens Individuais: <code>flex-grow</code>, <code>order</code> e <code>align-self</code></h2>
+            <p class="small text-secondary">Além do pai (container), cada item filho pode crescer mais que os outros ou mudar sua ordem visual. Teste no <strong>Item 02</strong>:</p>
+
+            <div class="simulador-box">
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <label class="small fw-bold font-monospace">Item 02: flex-grow</label>
+                        <select class="form-select form-select-sm bg-white" id="fiGrow" onchange="atualizarFlexItemLab()">
+                            <option value="0">0 (tamanho natural)</option>
+                            <option value="1">1 (cresce igual)</option>
+                            <option value="2" selected>2 (ocupa o dobro!)</option>
+                            <option value="4">4 (domina o espaço)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="small fw-bold font-monospace">Item 02: order</label>
+                        <select class="form-select form-select-sm bg-white" id="fiOrder" onchange="atualizarFlexItemLab()">
+                            <option value="0" selected>0 (posição normal)</option>
+                            <option value="-1">-1 (vai para o início!)</option>
+                            <option value="2">2 (vai para o final!)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="small fw-bold font-monospace">Item 02: align-self</label>
+                        <select class="form-select form-select-sm bg-white" id="fiSelf" onchange="atualizarFlexItemLab()">
+                            <option value="auto">auto (segue o pai)</option>
+                            <option value="flex-start">flex-start (topo)</option>
+                            <option value="center" selected>center (meio)</option>
+                            <option value="flex-end">flex-end (base)</option>
+                            <option value="stretch">stretch (estica)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex-stage mb-2" style="gap:10px; align-items:flex-start; min-height:140px;">
+                    <div class="flex-chip" style="flex-grow:1;">01 (grow:1)</div>
+                    <div class="flex-chip" id="fiTarget" style="background:#f59e0b; border-color:#b45309; flex-grow:2; align-self:center;">02 (Alvo)</div>
+                    <div class="flex-chip alt2" style="flex-grow:1;">03 (grow:1)</div>
+                </div>
+                <div class="console-box py-2" id="fiCodeOut"></div>
+            </div>
+        </div>
+
+        <!-- FASE 08: RESPONSIVIDADE COM FLEXBOX & @MEDIA -->
+        <div class="slide-card" data-title="RESPONSIVIDADE & @MEDIA">
+            <span class="fase-badge">FASE 08 DE 09 • MULTI-TELAS</span>
+            <h2 class="h3 fw-bold mb-2">Simulador Responsivo: <code>flex-wrap: wrap</code> + <code>@media</code></h2>
+            <p class="small text-secondary">Alterne o tamanho da tela abaixo para ver a barra de navegação e os cartões Flexbox se reorganizarem automaticamente:</p>
+
+            <div class="simulador-box">
+                <div class="d-flex justify-content-center flex-wrap gap-2 mb-3">
+                    <button class="glass-btn glass-btn-primary btn-sm" id="vpBtnDesk" onclick="simularViewport('desk')"><i class="bi bi-laptop"></i> Desktop (100%)</button>
+                    <button class="glass-btn btn-sm" id="vpBtnTab" onclick="simularViewport('tab')"><i class="bi bi-tablet"></i> Tablet (68%)</button>
+                    <button class="glass-btn btn-sm" id="vpBtnMob" onclick="simularViewport('mob')"><i class="bi bi-phone"></i> Celular (42%)</button>
+                </div>
+
+                <div class="vp-frame" id="vpFrame" style="width: 100%;">
+                    <div class="vp-topbar" id="vpTopbar">
+                        <span><strong>MeuSite.</strong></span>
+                        <span>Início • Aulas • Contato</span>
+                    </div>
+                    <div class="vp-cards">
+                        <div class="vp-card"><strong>Card 01</strong><div class="text-secondary">HTML5 Semântico</div></div>
+                        <div class="vp-card"><strong>Card 02</strong><div class="text-secondary">CSS3 Box Model</div></div>
+                        <div class="vp-card"><strong>Card 03</strong><div class="text-secondary">Flexbox Responsivo</div></div>
+                    </div>
+                </div>
+                <div class="small font-monospace text-center text-primary fw-bold mt-2" id="vpStatus">Viewport: Desktop (3 colunas lado a lado com flex: 1 1 140px)</div>
+            </div>
+        </div>
+
+        <!-- FASE 09: PORTAL DE CONCLUSÃO -->
+        <div class="slide-card" data-title="TRILHA FRONT-END CONCLUÍDA!">
+            <div class="finish-portal-box">
+                <div class="display-3 mb-2">🎨🏆</div>
+                <span class="fase-badge">FASE FINAL • TRILHA FRONT-END COMPLETA</span>
+                <h2 class="h2 fw-extrabold text-dark mb-2">Parabéns! Você Dominou CSS3 &amp; Flexbox!</h2>
+                <p class="text-secondary mb-4" style="max-width: 650px; margin: 0 auto;">
+                    Você concluiu as 3 aulas essenciais da divisão Front-End: <strong>Web &amp; HTTP</strong>, <strong>HTML5 Semântico</strong> e <strong>CSS3 &amp; Flexbox</strong>! Agora você está pronto para adicionar interatividade com JavaScript e DOM.
+                </p>
+
+                <div class="d-flex justify-content-center gap-3 mb-4 flex-wrap">
+                    <div class="px-4 py-2 bg-white border text-warning font-monospace fw-bold">
+                        ⭐ 100% XP Completo
+                    </div>
+                    <div class="px-4 py-2 bg-white border text-primary font-monospace fw-bold">
+                        💰 +270 Moedas Conquistadas
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <button class="glass-btn px-4 py-2" onclick="fecharModalAula()">
+                        <i class="bi bi-patch-question"></i> Fazer o Quiz (8 Questões)
+                    </button>
+                    <a href="../index.html#trilha-frontend" class="next-lesson-cta">
+                        <span>Voltar à Divisão Front-End</span>
+                        <i class="bi bi-grid-fill"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide-nav-bar">
+            <button class="glass-btn px-3" id="btnPrevSlide" onclick="mudarSlide(-1)" disabled><i class="bi bi-arrow-left"></i> Fase Anterior</button>
+            <span class="font-monospace small fw-bold text-secondary" id="indicadorSlide">Fase 1 de 9</span>
+            <button class="glass-btn glass-btn-primary px-3" id="btnNextSlide" onclick="mudarSlide(1)">Próxima Fase <i class="bi bi-arrow-right"></i></button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+<script>
+// ===== MODAL & NAVEGAÇÃO =====
+function abrirModalAula() {
+    document.getElementById('aulaModal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    atualizarBarraRPG();
+}
+function fecharModalAula() {
+    document.getElementById('aulaModal').style.display = 'none';
+    document.body.style.overflow = '';
+    if (document.fullscreenElement) document.exitFullscreen();
+}
+function aulaModalFS() {
+    var modal = document.getElementById('aulaModal');
+    if (!document.fullscreenElement) modal.requestFullscreen();
+    else document.exitFullscreen();
+}
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !document.fullscreenElement) fecharModalAula();
+    if (document.getElementById('aulaModal').style.display === 'flex') {
+        if (e.key === 'ArrowRight') mudarSlide(1);
+        if (e.key === 'ArrowLeft') mudarSlide(-1);
+    }
+});
+
+var aulaZoomNivel = 100;
+function aulaFonte(dir) {
+    var novo = aulaZoomNivel + dir * 10;
+    if (novo < 70 || novo > 150) return;
+    aulaZoomNivel = novo;
+    document.getElementById('slideDeckArea').style.zoom = aulaZoomNivel / 100;
+    document.getElementById('aulaFonteVal').textContent = aulaZoomNivel + '%';
+}
+
+var slideAtual = 0;
+var slides = document.querySelectorAll('.slide-card');
+var nodes = document.querySelectorAll('#rpgNodesList .rpg-node');
+
+function mudarSlide(dir) { irParaSlide(slideAtual + dir); }
+
+function irParaSlide(index) {
+    if (index < 0 || index >= slides.length) return;
+    slides[slideAtual].classList.remove('active');
+    slideAtual = index;
+    slides[slideAtual].classList.add('active');
+    atualizarBarraRPG();
+}
+
+function atualizarBarraRPG() {
+    var total = slides.length;
+    var pctTrilha = total > 1 ? (slideAtual / (total - 1)) * 100 : 0;
+    var pctXP = Math.round(((slideAtual + 1) / total) * 100);
+
+    document.getElementById('rpgTrackFill').style.width = pctTrilha + '%';
+    var walker = document.getElementById('mcWalker');
+    walker.style.left = pctTrilha + '%';
+    walker.classList.remove('jumping');
+    void walker.offsetWidth;
+    walker.classList.add('jumping');
+
+    nodes.forEach(function(n, i) {
+        n.classList.remove('completed', 'current');
+        if (i < slideAtual) n.classList.add('completed');
+        else if (i === slideAtual) n.classList.add('current');
+    });
+
+    var numStr = (slideAtual + 1) < 10 ? '0' + (slideAtual + 1) : (slideAtual + 1);
+    document.getElementById('rpgPhaseNum').textContent = numStr;
+    document.getElementById('rpgPhaseName').textContent = slides[slideAtual].dataset.title;
+    document.getElementById('topSlideCount').textContent = (slideAtual + 1) + ' / ' + total;
+    document.getElementById('indicadorSlide').textContent = 'Fase ' + (slideAtual + 1) + ' de ' + total;
+
+    document.getElementById('rpgXpFill').style.width = pctXP + '%';
+    document.getElementById('rpgCoinVal').textContent = (slideAtual + 1) * 30;
+
+    var isFirst = (slideAtual === 0);
+    var isLast = (slideAtual === total - 1);
+    document.getElementById('btnPrevSlide').disabled = isFirst;
+    document.getElementById('topBtnPrev').disabled = isFirst;
+    document.getElementById('btnNextSlide').disabled = isLast;
+    document.getElementById('topBtnNext').disabled = isLast;
+}
+
+// ===== FASE 02: DUELO ESPECIFICIDADE =====
+function dueloEspecificidade(n) {
+    var d = {
+        1: {
+            code: '/* Regra A: (0, 0, 1) */\np { color: gray; }\n\n/* Regra B: (0, 1, 0) */\n.alerta { color: #dc2626; }',
+            res: '<span class="badge bg-danger font-monospace mb-2">VENCEDOR: .alerta (0, 1, 0)</span><p class="small text-dark mb-0">Uma <strong>classe</strong> (<code>.alerta</code>) sempre vence um seletor de <strong>elemento</strong> (<code>p</code>), mesmo que <code>p</code> apareça depois no arquivo!</p>'
+        },
+        2: {
+            code: '/* Regra A: (0, 1, 1) */\n.card p { color: #0284c7; }\n\n/* Regra B: (1, 0, 0) */\n#hero { color: #16a34a; }',
+            res: '<span class="badge bg-success font-monospace mb-2">VENCEDOR: #hero (1, 0, 0)</span><p class="small text-dark mb-0">Um único <strong>ID</strong> (<code>#hero</code>) tem peso maior que qualquer combinação de classes e tags. Por isso, prefira classes no dia a dia para evitar guerras de especificidade.</p>'
+        },
+        3: {
+            code: '/* Regra A: (0, 1, 0) */\n.btn { background: #0284c7; }\n\n/* Regra B: (0, 2, 0) ao passar o mouse */\n.btn:hover { background: #0369a1; }',
+            res: '<span class="badge bg-primary font-monospace mb-2">VENCEDOR NO HOVER: .btn:hover (0, 2, 0)</span><p class="small text-dark mb-0">Pseudo-classes como <code>:hover</code> e <code>:focus</code> somam peso na coluna de classes (<code>0, 1, 0</code>), ativando o estado interativo!</p>'
+        }
+    };
+    document.getElementById('duelCode').textContent = d[n].code;
+    document.getElementById('duelResult').innerHTML = d[n].res;
+}
+
+// ===== FASE 03: BOX MODEL =====
+function atualizarBoxModel() {
+    var p = parseInt(document.getElementById('bmPRange').value, 10);
+    var b = parseInt(document.getElementById('bmBRange').value, 10);
+    var m = parseInt(document.getElementById('bmMRange').value, 10);
+    var sizing = document.getElementById('bmSizing').value;
+
+    document.getElementById('bmPVal').textContent = p + 'px';
+    document.getElementById('bmBVal').textContent = b + 'px';
+    document.getElementById('bmMVal').textContent = m + 'px';
+
+    var box = document.getElementById('bmPreviewBox');
+    box.style.padding = p + 'px';
+    box.style.borderWidth = b + 'px';
+    box.style.margin = m + 'px';
+    box.style.boxSizing = sizing;
+
+    var totalW = sizing === 'border-box' ? 220 : (220 + p * 2 + b * 2);
+    document.getElementById('bmSummary').textContent =
+        'width: 220px; padding: ' + p + 'px; border: ' + b + 'px; box-sizing: ' + sizing + ';\n' +
+        '→ Largura real renderizada na tela: ' + totalW + 'px';
+}
+
+// ===== FASE 04: VARIÁVEIS & REM =====
+function trocarTemaVar(cor, fundo, nome) {
+    var card = document.getElementById('varDemoCard');
+    card.style.background = fundo;
+    card.style.setProperty('border-color', cor, 'important');
+    card.style.setProperty('border-left', '5px solid ' + cor, 'important');
+    document.getElementById('varDemoTitle').style.color = cor;
+}
+function atualizarRemDemo() {
+    var r = parseInt(document.getElementById('remRootRange').value, 10);
+    document.getElementById('remRootVal').textContent = r + 'px';
+    var h = Math.round(r * 1.25);
+    document.getElementById('varDemoTitle').style.fontSize = h + 'px';
+    document.getElementById('varDemoTitle').textContent = 'Título em 1.25rem (' + h + 'px)';
+    document.getElementById('varDemoText').style.fontSize = r + 'px';
+}
+
+// ===== FASE 05: DISPLAY =====
+function simularDisplay(modo) {
+    ['dpBlock', 'dpInline', 'dpInlineBlock', 'dpFlex'].forEach(function(id) {
+        document.getElementById(id).classList.remove('glass-btn-primary');
+    });
+    var stage = document.getElementById('dispStage');
+    var items = stage.querySelectorAll('.disp-item');
+    var desc = document.getElementById('dispDesc');
+
+    if (modo === 'flex') {
+        document.getElementById('dpFlex').classList.add('glass-btn-primary');
+        stage.style.display = 'flex';
+        stage.style.justifyContent = 'space-between';
+        items.forEach(function(el) { el.style.display = 'block'; el.style.width = 'auto'; });
+        desc.innerHTML = '<strong>display: flex</strong> (no container pai): coloca os filhos no <em>Eixo Principal</em> e libera alinhamento inteligente com <code>justify-content</code>, <code>align-items</code> e <code>gap</code>!';
+    } else {
+        stage.style.display = 'block';
+        var btnId = modo === 'block' ? 'dpBlock' : modo === 'inline' ? 'dpInline' : 'dpInlineBlock';
+        document.getElementById(btnId).classList.add('glass-btn-primary');
+        items.forEach(function(el) {
+            el.style.display = modo;
+            el.style.width = modo === 'inline-block' ? '120px' : '';
+        });
+        var textos = {
+            'block': '<strong>display: block</strong>: cada elemento ocupa 100% da largura disponível e empurra o próximo para baixo (ex: <code>&lt;div&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;section&gt;</code>).',
+            'inline': '<strong>display: inline</strong>: fica lado a lado na mesma linha, mas <strong>ignora</strong> <code>width</code> e <code>height</code> (ex: <code>&lt;span&gt;</code>, <code>&lt;a&gt;</code>, <code>&lt;strong&gt;</code>).',
+            'inline-block': '<strong>display: inline-block</strong>: fica lado a lado como inline, mas aceita <code>width</code>, <code>height</code> e <code>padding</code> vertical.'
+        };
+        desc.innerHTML = textos[modo];
+    }
+}
+
+// ===== FASE 06: PLAYGROUND FLEX CONTAINER =====
+function atualizarFlexLab() {
+    var dir = document.getElementById('fxDir').value;
+    var just = document.getElementById('fxJustify').value;
+    var align = document.getElementById('fxAlign').value;
+    var gap = document.getElementById('fxGap').value;
+    var st = document.getElementById('flexStage');
+    st.style.flexDirection = dir;
+    st.style.justifyContent = just;
+    st.style.alignItems = align;
+    st.style.gap = gap;
+
+    document.getElementById('flexCodeOut').textContent =
+        '.container {\n  display: flex;\n  flex-direction: ' + dir + ';\n  justify-content: ' + just + ';\n  align-items: ' + align + ';\n  gap: ' + gap + ';\n}';
+}
+
+// ===== FASE 07: FLEX ITEMS =====
+function atualizarFlexItemLab() {
+    var g = document.getElementById('fiGrow').value;
+    var o = document.getElementById('fiOrder').value;
+    var s = document.getElementById('fiSelf').value;
+    var t = document.getElementById('fiTarget');
+    t.style.flexGrow = g;
+    t.style.order = o;
+    t.style.alignSelf = s;
+    t.textContent = '02 (grow:' + g + ')';
+
+    document.getElementById('fiCodeOut').textContent =
+        '.item-02 {\n  flex-grow: ' + g + ';\n  order: ' + o + ';\n  align-self: ' + s + ';\n}';
+}
+
+// ===== FASE 08: VIEWPORT RESPONSIVO =====
+function simularViewport(modo) {
+    ['vpBtnDesk', 'vpBtnTab', 'vpBtnMob'].forEach(function(id) { document.getElementById(id).classList.remove('glass-btn-primary'); });
+    var f = document.getElementById('vpFrame');
+    var top = document.getElementById('vpTopbar');
+    var st = document.getElementById('vpStatus');
+    if (modo === 'desk') {
+        document.getElementById('vpBtnDesk').classList.add('glass-btn-primary');
+        f.style.width = '100%';
+        top.style.flexDirection = 'row';
+        st.textContent = 'Viewport: Desktop (3 colunas lado a lado com flex: 1 1 140px)';
+    } else if (modo === 'tab') {
+        document.getElementById('vpBtnTab').classList.add('glass-btn-primary');
+        f.style.width = '68%';
+        top.style.flexDirection = 'row';
+        st.textContent = 'Viewport: Tablet (Cards se reorganizam automaticamente com flex-wrap: wrap)';
+    } else {
+        document.getElementById('vpBtnMob').classList.add('glass-btn-primary');
+        f.style.width = '42%';
+        top.style.flexDirection = 'column';
+        st.textContent = 'Viewport: Celular (@media max-width: 768px → navbar empilha em column e 1 card por linha)';
+    }
+}
+
+// ===== ATIVIDADES EM ABAS =====
+function ativarAbaAtividade(num) {
+    for (var i = 1; i <= 4; i++) {
+        document.getElementById('tabBtn' + i).classList.toggle('active', i === num);
+        document.getElementById('tabPanel' + i).classList.toggle('active', i === num);
+    }
+}
+function calcBoxModel() {
+    var w = parseInt(document.getElementById('calcW').value, 10) || 0;
+    var p = parseInt(document.getElementById('calcP').value, 10) || 0;
+    var b = parseInt(document.getElementById('calcB').value, 10) || 0;
+    var contentBoxTotal = w + (p * 2) + (b * 2);
+    var borderBoxInner = Math.max(0, w - (p * 2) - (b * 2));
+    document.getElementById('calcBoxOut').textContent =
+        '• Com content-box (padrão antigo): largura total = ' + w + ' + 2×' + p + ' + 2×' + b + ' = ' + contentBoxTotal + 'px\n' +
+        '• Com border-box (recomendado):    largura total = ' + w + 'px exatos (miolo útil = ' + borderBoxInner + 'px)';
+}
+function testarEspec(n) {
+    for (var i = 1; i <= 3; i++) document.getElementById('spChip' + i).classList.toggle('selected', i === n);
+    var map = {
+        1: '<strong>p (0,0,1) vs .aviso (0,1,0):</strong> Vence <code>.aviso</code>, porque classes valem mais que nomes de tags.',
+        2: '<strong>.card .aviso (0,2,0) vs #principal (1,0,0):</strong> Vence <code>#principal</code>! Um ID (coluna 1) sempre supera qualquer quantidade de classes.',
+        3: '<strong>Empate de especificidade (.btn vs .btn):</strong> Aplica-se a <strong>Cascata</strong> — vence a regra escrita mais abaixo (por último) no arquivo CSS.'
+    };
+    document.getElementById('especOut').innerHTML = map[n];
+}
+function verReceitaFlex(n) {
+    for (var i = 1; i <= 4; i++) document.getElementById('recChip' + i).classList.toggle('selected', i === n);
+    var recs = {
+        1: '/* 1. Centralização Perfeita (Horizontal + Vertical) */\n.hero {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  min-height: 300px;\n}',
+        2: '/* 2. Barra de Navegação (Logo à esquerda, Links à direita) */\n.navbar {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 1rem;\n}',
+        3: '/* 3. Grade Responsiva de Cards sem Media Queries */\n.cards-grid {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1.25rem;\n}\n.card { flex: 1 1 280px; }',
+        4: '/* 4. Card com Botão sempre alinhado no fundo */\n.card {\n  display: flex;\n  flex-direction: column;\n}\n.card .btn-acao { margin-top: auto; }'
+    };
+    document.getElementById('recFlexOut').textContent = recs[n];
+}
+
+function toggleSecao(id, btn) {
+    var corpo = document.getElementById(id);
+    var aberto = corpo.style.display === 'block';
+    corpo.style.display = aberto ? 'none' : 'block';
+    btn.classList.toggle('aberto', !aberto);
+}
+
+function verificarQuiz() {
+    var questoes = document.querySelectorAll('#secao-quiz .quiz-q');
+    var acertos = 0;
+    questoes.forEach(function(q) {
+        var idx = q.dataset.index;
+        var sel = q.querySelector('input[name="q' + idx + '"]:checked');
+        if (!sel) return;
+        var correto = sel.dataset.correct === 'true';
+        if (correto) acertos++;
+        q.querySelectorAll('.quiz-opcao').forEach(function(op) {
+            var inp = op.querySelector('input');
+            inp.disabled = true;
+            if (inp.dataset.correct === 'true') op.classList.add('correta');
+            else if (inp.checked) op.classList.add('errada');
+        });
+        q.querySelector('.quiz-explicacao').style.display = 'block';
+        q.classList.add(correto ? 'acertou' : 'errou');
+    });
+    var pct = Math.round((acertos / questoes.length) * 100);
+    var div = document.getElementById('quiz-resultado-geral');
+    div.style.display = 'block';
+    div.className = 'quiz-resultado ' + (pct >= 70 ? 'bom' : pct >= 40 ? 'medio' : 'ruim');
+    div.innerHTML = 'Você acertou <strong>' + acertos + ' de ' + questoes.length + '</strong> (' + pct + '%)!';
+}
+
+// Inicialização dos laboratórios
+dueloEspecificidade(1);
+atualizarBoxModel();
+simularDisplay('flex');
+atualizarFlexLab();
+atualizarFlexItemLab();
+calcBoxModel();
+testarEspec(1);
+verReceitaFlex(1);
+</script>
+</body>
+</html>

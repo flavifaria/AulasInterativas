@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Front-End 02 - Estrutura HTML5 Semântica</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
+
+    <style>
+        :root {
+            --accent: #0284c7;
+            --accent-deep: #0369a1;
+            --accent-tint: rgba(2, 132, 199, 0.08);
+            --ink: #0f172a;
+            --ink-muted: #475569;
+            --glass-bg: rgba(255, 255, 255, 0.72);
+            --glass-strong: rgba(255, 255, 255, 0.88);
+            --glass-subtle: rgba(255, 255, 255, 0.52);
+            --glass-border: rgba(15, 23, 42, 0.14);
+            --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 1px 0 0 rgba(255, 255, 255, 0.7);
+            --glass-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Cantos retos absolutos em toda a interface */
+        *, *::before, *::after {
+            border-radius: 0 !important;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+            background-color: #eef4f9;
+            background-image:
+                radial-gradient(at 12% 8%, rgba(56, 189, 248, 0.22) 0px, transparent 48%),
+                radial-gradient(at 88% 14%, rgba(14, 165, 233, 0.16) 0px, transparent 45%),
+                radial-gradient(at 75% 85%, rgba(186, 230, 253, 0.35) 0px, transparent 52%),
+                linear-gradient(180deg, #f4f8fc 0%, #e6eff7 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, .navbar-brand { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        /* Barra Superior Liquid Glass Claro */
+        .site-navbar {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: var(--glass-highlight), 0 2px 12px rgba(15, 23, 42, 0.04);
+            height: 64px;
+        }
+        .site-navbar .navbar-brand { color: var(--ink); letter-spacing: -0.02em; }
+        .brand-dot { color: var(--accent); }
+
+        .breadcrumb-section {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 0.7rem 0;
+        }
+
+        .study-shell { padding: 2rem 0 4rem; }
+
+        /* Painéis Liquid Glass */
+        .study-hero-panel, .study-section-card, .study-sidecard {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(175%);
+            -webkit-backdrop-filter: blur(20px) saturate(175%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-highlight), var(--glass-shadow);
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .study-kicker {
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            background: rgba(2, 132, 199, 0.1);
+            border: 1px solid rgba(2, 132, 199, 0.3);
+            color: var(--accent-deep); font-weight: 700; font-size: 0.75rem;
+            padding: 0.32rem 0.75rem; margin-bottom: 0.85rem;
+            text-transform: uppercase; letter-spacing: 0.06em;
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        .study-hero-panel h1 { font-weight: 800; font-size: 1.85rem; color: var(--ink); letter-spacing: -0.02em; }
+
+        .study-summary {
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            border-left: 4px solid var(--accent);
+            padding: 1.25rem; margin: 1.25rem 0; font-size: 0.93rem; line-height: 1.65;
+            color: #1e293b;
+        }
+        .study-summary-label {
+            font-weight: 700; text-transform: uppercase; font-size: 0.74rem;
+            color: var(--accent-deep); margin-bottom: 0.5rem;
+            font-family: 'Roboto Mono', monospace; letter-spacing: 0.05em;
+        }
+
+        .study-meta-list {
+            display: flex; flex-wrap: wrap; gap: 1.25rem; font-size: 0.84rem;
+            color: var(--ink-muted); padding-top: 0.85rem;
+            border-top: 1px solid rgba(15, 23, 42, 0.1);
+        }
+        .study-meta-list span { display: flex; align-items: center; gap: 0.4rem; font-weight: 500; }
+
+        /* Cartão de Entrada da Aula Interativa */
+        .study-interactive-entry {
+            display: flex; align-items: center; gap: 1.25rem;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(224, 242, 254, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(190%);
+            -webkit-backdrop-filter: blur(22px) saturate(190%);
+            color: var(--ink); padding: 1.5rem; cursor: pointer;
+            border: 1px solid rgba(2, 132, 199, 0.45);
+            border-left: 5px solid var(--accent);
+            box-shadow: var(--glass-highlight), 0 10px 26px rgba(2, 132, 199, 0.12);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            margin-top: 1rem;
+        }
+        .study-interactive-entry:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-deep);
+            box-shadow: var(--glass-highlight), 0 14px 30px rgba(2, 132, 199, 0.2);
+        }
+        .study-interactive-entry__icon {
+            width: 56px; height: 56px;
+            background: rgba(2, 132, 199, 0.12);
+            border: 1px solid rgba(2, 132, 199, 0.35);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.65rem; color: var(--accent-deep); flex-shrink: 0;
+        }
+        .study-interactive-entry__eyebrow {
+            font-size: 0.72rem; text-transform: uppercase; color: var(--accent-deep);
+            font-weight: 700; letter-spacing: 0.08em; font-family: 'Roboto Mono', monospace;
+        }
+        .study-interactive-entry__title { font-size: 1.15rem; font-weight: 800; margin: 0.15rem 0; color: var(--ink); }
+        .study-interactive-entry__copy { font-size: 0.86rem; color: var(--ink-muted); }
+
+        /* Botões Padrão Liquid Glass */
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            color: var(--ink); font-weight: 600; font-size: 0.85rem;
+            padding: 0.45rem 0.9rem; cursor: pointer; transition: all 0.15s ease;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.96);
+            border-color: var(--accent);
+            color: var(--accent-deep);
+        }
+        .glass-btn:disabled { opacity: 0.4; cursor: default; }
+        .glass-btn-primary {
+            background: var(--accent);
+            border: 1px solid var(--accent-deep);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            color: #fff; font-weight: 700;
+        }
+        .glass-btn-primary:hover:not(:disabled) {
+            background: var(--accent-deep);
+            color: #fff;
+        }
+
+        /* Acordeão, Abas e Quiz */
+        .sec-toggle-btn {
+            width: 100%; display: flex; align-items: center; justify-content: space-between;
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid var(--glass-border);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            padding: 0.9rem 1.25rem; cursor: pointer; font-weight: 700; font-size: 0.98rem;
+            color: var(--ink); margin-top: 1rem; transition: all 0.15s ease;
+        }
+        .sec-toggle-btn:hover { background: rgba(255, 255, 255, 0.9); border-color: var(--accent); }
+        .sec-toggle-btn.aberto {
+            background: rgba(224, 242, 254, 0.75);
+            border-color: rgba(2, 132, 199, 0.45);
+            color: var(--accent-deep);
+        }
+        .sec-corpo {
+            display: none;
+            border: 1px solid rgba(2, 132, 199, 0.35);
+            border-top: none;
+            padding: 1.25rem;
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(14px);
+        }
+
+        .lab-tabs-bar {
+            display: flex; flex-wrap: wrap; gap: 0.4rem;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.16);
+            padding-bottom: 0.65rem; margin-bottom: 1rem;
+        }
+        .lab-tab-btn {
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(15, 23, 42, 0.16);
+            color: #1e293b; font-family: 'Roboto Mono', monospace;
+            font-size: 0.76rem; font-weight: 700;
+            padding: 0.42rem 0.75rem; cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .lab-tab-btn:hover { background: #fff; border-color: var(--accent); color: var(--accent-deep); }
+        .lab-tab-btn.active { background: var(--accent); border-color: var(--accent-deep); color: #fff; }
+        .lab-tab-panel { display: none; }
+        .lab-tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+        .mini-lab-box {
+            background: rgba(248, 250, 252, 0.88);
+            border: 1px solid rgba(15, 23, 42, 0.15);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.15rem; margin-top: 0.85rem;
+        }
+        .status-chip-test {
+            background: #fff; border: 1px solid rgba(15, 23, 42, 0.18);
+            padding: 0.35rem 0.65rem; font-family: 'Roboto Mono', monospace;
+            font-size: 0.76rem; font-weight: 700; cursor: pointer;
+        }
+        .status-chip-test:hover, .status-chip-test.selected {
+            background: #e0f2fe; border-color: var(--accent); color: var(--accent-deep);
+        }
+
+        .ex-item {
+            border: 1px solid var(--glass-border);
+            margin-bottom: 0.85rem;
+            background: rgba(255, 255, 255, 0.85);
+        }
+        .ex-header {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 0.85rem 1.15rem;
+            background: rgba(241, 245, 249, 0.75);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+        }
+        .ex-num {
+            width: 26px; height: 26px; background: var(--accent); color: #fff;
+            font-size: 0.75rem; font-weight: 700; font-family: 'Roboto Mono', monospace;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .ex-tipo {
+            font-size: 0.65rem; font-weight: 700; padding: 0.2em 0.55em;
+            text-transform: uppercase; font-family: 'Roboto Mono', monospace;
+            border: 1px solid currentColor;
+        }
+        .ex-tipo-teorico { background: rgba(219, 234, 254, 0.7); color: #1d4ed8; }
+        .ex-tipo-pratico { background: rgba(220, 252, 231, 0.7); color: #15803d; }
+        .ex-tipo-desafio { background: rgba(254, 243, 199, 0.7); color: #b45309; }
+        .ex-body { padding: 0.9rem 1.15rem; font-size: 0.9rem; line-height: 1.6; color: #1e293b; }
+
+        .quiz-q {
+            border: 1px solid var(--glass-border);
+            padding: 1.15rem 1.25rem; margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.85);
+        }
+        .quiz-q.acertou { border-color: #16a34a; background: rgba(240, 253, 244, 0.9); }
+        .quiz-q.errou { border-color: #dc2626; background: rgba(254, 242, 242, 0.9); }
+        .quiz-pergunta { font-weight: 600; margin-bottom: 0.75rem; display: flex; gap: 0.65rem; align-items: flex-start; color: var(--ink); }
+        .quiz-num {
+            width: 26px; height: 26px; background: var(--accent); color: #fff;
+            font-size: 0.75rem; font-weight: 700; font-family: 'Roboto Mono', monospace;
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .quiz-opcao {
+            display: flex; align-items: center; gap: 0.6rem; cursor: pointer;
+            padding: 0.55rem 0.8rem; font-size: 0.88rem;
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            background: rgba(255, 255, 255, 0.9); margin-bottom: 0.45rem;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .quiz-opcao:hover { border-color: var(--accent); background: #f0f9ff; }
+        .quiz-opcao.correta { background: #dcfce7; border-color: #16a34a; color: #15803d; font-weight: 600; }
+        .quiz-opcao.errada { background: #fee2e2; border-color: #dc2626; color: #dc2626; }
+        .quiz-explicacao {
+            display: none; margin-top: 0.65rem; padding: 0.7rem 0.9rem;
+            background: rgba(224, 242, 254, 0.65); border-left: 3px solid var(--accent);
+            font-size: 0.85rem; color: #0c4a6e;
+        }
+        .quiz-submit {
+            background: var(--accent); color: #fff; border: 1px solid var(--accent-deep);
+            padding: 0.65rem 1.75rem; font-weight: 700; cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+        .quiz-submit:hover { background: var(--accent-deep); }
+        .quiz-resultado { display: none; padding: 0.9rem; text-align: center; font-weight: 700; margin-top: 0.85rem; }
+        .quiz-resultado.bom { background: #dcfce7; color: #15803d; border: 1px solid #16a34a; }
+        .quiz-resultado.medio { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+        .quiz-resultado.ruim { background: #fee2e2; color: #dc2626; border: 1px solid #ef4444; }
+
+        .study-nav-card {
+            display: block; background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-highlight);
+            padding: 1.15rem 1.25rem; text-decoration: none; color: var(--ink);
+            transition: border-color 0.2s, transform 0.2s; height: 100%;
+        }
+        .study-nav-card:hover { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-2px); }
+
+        /* Barra Lateral */
+        .side-list-item {
+            display: block; padding: 0.65rem 0.85rem;
+            border: 1px solid rgba(15, 23, 42, 0.1);
+            margin-bottom: 0.4rem; text-decoration: none; font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.65); color: var(--ink);
+            transition: all 0.15s ease;
+        }
+        .side-list-item:hover:not(.disabled):not(.active) {
+            background: #fff; border-color: var(--accent); color: var(--accent-deep);
+        }
+        .side-list-item.active {
+            background: var(--accent); color: #fff; font-weight: 700; border-color: var(--accent-deep);
+        }
+        .side-list-item.disabled {
+            background: rgba(241, 245, 249, 0.55); color: #64748b;
+        }
+
+        /* =========================================================================
+           MODAL TELA CHEIA — TEMA LIQUID GLASS CLARO & CANTOS RETOS
+           ========================================================================= */
+        #aulaModal {
+            display: none; position: fixed; inset: 0; z-index: 99999;
+            background-color: #eaf2f8;
+            background-image:
+                radial-gradient(at 15% 12%, rgba(56, 189, 248, 0.25) 0px, transparent 50%),
+                radial-gradient(at 85% 20%, rgba(125, 211, 252, 0.28) 0px, transparent 48%),
+                radial-gradient(at 50% 90%, rgba(224, 242, 254, 0.6) 0px, transparent 55%),
+                linear-gradient(180deg, #f1f7fc 0%, #e1ecf5 100%);
+            flex-direction: column; width: 100vw; height: 100dvh; color: var(--ink);
+        }
+
+        .rpg-topbar-row1 {
+            height: 60px;
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 1.25rem; flex-shrink: 0;
+        }
+        .rpg-brand-icon {
+            width: 38px; height: 38px;
+            background: rgba(2, 132, 199, 0.12);
+            border: 1px solid rgba(2, 132, 199, 0.35);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; color: var(--accent-deep);
+        }
+        .rpg-eyebrow {
+            font-family: 'Roboto Mono', monospace; font-size: 0.65rem; font-weight: 700;
+            color: var(--accent-deep); letter-spacing: 0.12em; text-transform: uppercase; display: block; line-height: 1.1;
+        }
+        .rpg-main-title { color: var(--ink); font-size: 0.98rem; font-weight: 800; margin: 0; }
+        .rpg-ctrl-group { display: flex; align-items: center; gap: 0.45rem; }
+        .rpg-btn-box {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            color: var(--ink); height: 34px; padding: 0 11px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-family: 'Roboto Mono', monospace; font-size: 0.8rem; font-weight: 700;
+            cursor: pointer; transition: all 0.15s;
+        }
+        .rpg-btn-box:hover:not(:disabled) { background: #fff; border-color: var(--accent); color: var(--accent-deep); }
+        .rpg-btn-box:disabled { opacity: 0.35; cursor: default; }
+        .rpg-zoom-box {
+            display: flex; align-items: center;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(15, 23, 42, 0.18); height: 34px; overflow: hidden;
+        }
+        .rpg-zoom-btn { background: none; border: none; color: var(--ink); width: 28px; height: 100%; font-weight: 700; cursor: pointer; }
+        .rpg-zoom-btn:hover { background: rgba(2, 132, 199, 0.1); color: var(--accent-deep); }
+        .rpg-zoom-val {
+            font-family: 'Roboto Mono', monospace; font-size: 0.76rem; font-weight: 700;
+            color: var(--accent-deep); padding: 0 8px;
+            border-left: 1px solid rgba(15, 23, 42, 0.14);
+            border-right: 1px solid rgba(15, 23, 42, 0.14);
+        }
+
+        .rpg-topbar-row2 {
+            height: 52px;
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 1.5rem; gap: 1.25rem; flex-shrink: 0;
+        }
+        .rpg-phase-label {
+            font-family: 'Roboto Mono', monospace; font-size: 0.73rem; font-weight: 700;
+            letter-spacing: 0.05em; color: #334155; white-space: nowrap; min-width: 250px;
+        }
+        .rpg-phase-label .f-num { color: var(--accent-deep); }
+        .rpg-track-wrapper {
+            flex: 1; position: relative; height: 36px; display: flex; align-items: center;
+            max-width: 680px; margin: 0 auto;
+        }
+        .rpg-track-bg {
+            position: absolute; left: 0; right: 0; height: 5px;
+            background: rgba(15, 23, 42, 0.14); top: 50%; transform: translateY(-50%);
+        }
+        .rpg-track-fill {
+            position: absolute; left: 0; height: 5px; width: 0%;
+            background: linear-gradient(90deg, #0284c7, #0ea5e9);
+            top: 50%; transform: translateY(-50%);
+            transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .rpg-nodes-list {
+            position: relative; z-index: 2; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .rpg-node {
+            width: 12px; height: 12px;
+            background: #fff; border: 2px solid #94a3b8;
+            cursor: pointer; transition: all 0.2s; padding: 0;
+        }
+        .rpg-node.completed { background: #f59e0b; border-color: #b45309; }
+        .rpg-node.current { width: 16px; height: 16px; background: var(--accent); border: 2px solid #0f172a; }
+
+        .minecraft-walker {
+            position: absolute; top: -14px; left: 0%;
+            transform: translateX(-50%);
+            z-index: 5; pointer-events: none;
+            transition: left 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.25));
+        }
+        .minecraft-walker.jumping svg { animation: mcJump 0.35s ease; }
+        @keyframes mcJump {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-9px) rotate(4deg); }
+        }
+
+        .rpg-stats-panel { display: flex; align-items: center; gap: 1rem; white-space: nowrap; }
+        .rpg-xp-wrap { display: flex; align-items: center; gap: 0.45rem; }
+        .rpg-xp-text { font-family: 'Roboto Mono', monospace; font-size: 0.72rem; font-weight: 700; color: var(--accent-deep); }
+        .rpg-xp-bar { width: 90px; height: 8px; background: rgba(15, 23, 42, 0.12); overflow: hidden; border: 1px solid rgba(15, 23, 42, 0.18); }
+        .rpg-xp-fill { height: 100%; width: 11%; background: var(--accent); transition: width 0.35s ease; }
+        .rpg-coin-pill { display: flex; align-items: center; gap: 0.35rem; font-family: 'Roboto Mono', monospace; font-size: 0.88rem; font-weight: 800; color: #b45309; }
+        .rpg-coin-icon {
+            width: 20px; height: 20px;
+            background: #f59e0b; border: 1px solid #b45309;
+            color: #fff; font-size: 0.72rem; font-weight: 900;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        /* Área dos Slides */
+        .slide-deck-container { flex: 1; display: flex; flex-direction: column; overflow-y: auto; padding: 1.75rem 1rem 2.25rem; }
+        .slide-card {
+            display: none; max-width: 960px; width: 100%; margin: 0 auto;
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(24px) saturate(185%);
+            -webkit-backdrop-filter: blur(24px) saturate(185%);
+            border: 1px solid rgba(15, 23, 42, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 16px 40px rgba(15, 23, 42, 0.08);
+            padding: 2rem; color: var(--ink);
+        }
+        .slide-card.active { display: block; animation: fadeIn 0.22s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .fase-badge {
+            display: inline-block;
+            background: rgba(2, 132, 199, 0.1);
+            color: var(--accent-deep);
+            border: 1px solid rgba(2, 132, 199, 0.32);
+            font-family: 'Roboto Mono', monospace; font-size: 0.73rem; font-weight: 700;
+            padding: 0.22rem 0.65rem; margin-bottom: 0.65rem;
+        }
+
+        .simulador-box {
+            background: rgba(248, 250, 252, 0.82);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            padding: 1.25rem; margin-top: 1rem;
+        }
+
+        .slide-nav-bar { max-width: 960px; width: 100%; margin: 1.25rem auto 0; display: flex; align-items: center; justify-content: space-between; }
+
+        /* Consoles e Subcards Claros */
+        .console-box {
+            background: #f8fafc;
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            border-left: 3px solid var(--accent);
+            padding: 0.85rem 1rem; font-family: 'Roboto Mono', monospace; font-size: 0.8rem;
+            color: #0f172a; white-space: pre-wrap; line-height: 1.55;
+        }
+        .glass-subcard {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            padding: 0.9rem 1rem;
+        }
+
+        .code-line-btn {
+            display: block; width: 100%; text-align: left;
+            background: #ffffff;
+            border: 1px solid rgba(15, 23, 42, 0.15);
+            border-left: 4px solid #94a3b8;
+            padding: 0.48rem 0.75rem; margin-bottom: 0.4rem; color: #0f172a;
+            font-family: 'Roboto Mono', monospace; font-size: 0.78rem; cursor: pointer; transition: all 0.15s;
+        }
+        .code-line-btn:hover, .code-line-btn.active {
+            background: #f0f9ff; border-color: var(--accent); border-left-color: var(--accent-deep);
+        }
+
+        /* Wireframe de Landmarks */
+        .wire-zone {
+            border: 1px dashed rgba(15, 23, 42, 0.35);
+            background: #ffffff; padding: 0.55rem 0.75rem;
+            font-family: 'Roboto Mono', monospace; font-size: 0.76rem;
+            cursor: pointer; transition: all 0.15s; text-align: left; width: 100%;
+        }
+        .wire-zone:hover, .wire-zone.active {
+            border-style: solid; border-color: var(--accent); border-left: 4px solid var(--accent-deep);
+            background: #f0f9ff; color: var(--accent-deep);
+        }
+
+        /* Mini Browser Mock */
+        .mini-browser {
+            background: #ffffff; color: #0f172a;
+            border: 1px solid rgba(15, 23, 42, 0.22); overflow: hidden;
+        }
+        .mini-browser-top {
+            background: #f1f5f9; color: #334155; padding: 0.45rem 0.75rem;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.14);
+            font-family: 'Roboto Mono', monospace; font-size: 0.72rem;
+            display: flex; align-items: center; gap: 0.45rem;
+        }
+        .mb-sq { width: 9px; height: 9px; display: inline-block; }
+
+        /* Barra de Score A11y */
+        .score-meter-bg { width: 100%; height: 26px; background: #e2e8f0; border: 1px solid rgba(15,23,42,0.18); overflow: hidden; }
+        .score-meter-fill { height: 100%; transition: width 0.35s ease, background 0.35s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-family: 'Roboto Mono', monospace; font-size: 0.76rem; font-weight: 800; color: #fff; }
+
+        .bug-fix-btn {
+            display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+            width: 100%; text-align: left; padding: 0.65rem 0.85rem; margin-bottom: 0.45rem;
+            background: #fef2f2; border: 1px solid #dc2626; border-left: 4px solid #dc2626;
+            color: #991b1b; font-size: 0.82rem; cursor: pointer; transition: all 0.15s;
+        }
+        .bug-fix-btn.fixed {
+            background: #f0fdf4; border-color: #16a34a; border-left-color: #15803d; color: #166534;
+        }
+
+        .finish-portal-box {
+            background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(224,242,254,0.85));
+            border: 1px solid rgba(2, 132, 199, 0.45);
+            box-shadow: inset 0 1px 0 #fff;
+            padding: 2rem; text-align: center;
+        }
+        .next-lesson-cta {
+            display: inline-flex; align-items: center; gap: 0.75rem;
+            background: var(--accent); border: 1px solid var(--accent-deep);
+            color: #fff; font-weight: 700; font-size: 0.98rem;
+            padding: 0.8rem 1.75rem; text-decoration: none;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+            transition: background 0.18s;
+        }
+        .next-lesson-cta:hover { background: var(--accent-deep); color: #fff; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar site-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="../index.html">Prof. Flávio<span class="brand-dot">.</span></a>
+        <a href="../index.html" class="glass-btn"><i class="bi bi-grid"></i> Portal de Aulas</a>
+    </div>
+</nav>
+
+<div class="breadcrumb-section">
+    <div class="container">
+        <ol class="breadcrumb mb-0 small">
+            <li class="breadcrumb-item"><a href="../index.html" class="text-decoration-none text-dark fw-medium">Início</a></li>
+            <li class="breadcrumb-item"><a href="../index.html#trilha-frontend" class="text-decoration-none text-dark fw-medium">Desenvolvimento Front-End</a></li>
+            <li class="breadcrumb-item active text-primary fw-semibold">Aula 02: Estrutura HTML5 Semântica</li>
+        </ol>
+    </div>
+</div>
+
+<main class="container study-shell">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="study-hero-panel">
+                <span class="study-kicker"><i class="bi bi-filetype-html"></i> Front-End • Aula 02 (Completa)</span>
+                <h1>Estrutura HTML5 Semântica</h1>
+                <p class="text-secondary mb-0">Domine o esqueleto profissional das páginas Web em 8 laboratórios interativos: anatomia do documento, hierarquia de títulos, landmarks semânticos, links e listas, imagens acessíveis, tabelas estruturadas, formulários com <code>&lt;label&gt;</code> e auditoria de acessibilidade e SEO.</p>
+
+                <div class="study-summary">
+                    <div class="study-summary-label">Resumo da Aula</div>
+                    <p class="mb-2">Escrever <strong>HTML5 semântico</strong> significa escolher cada tag pelo <strong>significado</strong> do conteúdo — e não apenas pela aparência visual. Enquanto uma página feita apenas com <code>&lt;div&gt;</code> ("sopa de divs") confunde buscadores e leitores de tela, tags como <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;article&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;aside&gt;</code> e <code>&lt;footer&gt;</code> criam um mapa claro do documento.</p>
+                    <p class="mb-0">Nesta aula, você vai inspecionar linha por linha o cabeçalho <code>&lt;head&gt;</code>, corrigir hierarquias de títulos (<code>h1</code>–<code>h6</code>), testar como o atributo <code>alt</code> protege a acessibilidade de imagens, estruturar tabelas e formulários com validação nativa e realizar uma auditoria completa de qualidade técnica.</p>
+                </div>
+
+                <div class="study-meta-list">
+                    <span><i class="bi bi-layers text-primary"></i> 9 Fases (8 Laboratórios + Portal)</span>
+                    <span><i class="bi bi-universal-access text-primary"></i> Simuladores de Landmarks, Alt, Forms &amp; A11y</span>
+                    <span><i class="bi bi-check2-square text-primary"></i> Quiz Completo (8 Questões)</span>
+                </div>
+            </section>
+
+            <section class="study-section-card" id="conteudo-estudo">
+                <h2 class="h5 fw-bold mb-1">A Jornada do Front-End — Aula 02</h2>
+                <p class="small text-secondary mb-2">Clique abaixo para abrir a aula interativa em tela cheia com 8 estações práticas de estruturação HTML5.</p>
+
+                <div class="study-interactive-entry" onclick="abrirModalAula()" role="button" tabindex="0">
+                    <div class="study-interactive-entry__icon"><i class="bi bi-filetype-html"></i></div>
+                    <div class="flex-grow-1">
+                        <div class="study-interactive-entry__eyebrow">Front-End • 8 Laboratórios Interativos</div>
+                        <div class="study-interactive-entry__title">Arquitetura da Página: Do DOCTYPE à Acessibilidade</div>
+                        <div class="study-interactive-entry__copy">Explore Head/Meta, Hierarquia de Headings, Landmarks, Mídia, Tabelas, Formulários e Auditoria A11y.</div>
+                    </div>
+                    <i class="bi bi-box-arrow-up-right fs-4 text-primary"></i>
+                </div>
+
+                <!-- Atividades Práticas com Múltiplas Abas -->
+                <button class="sec-toggle-btn aberto" onclick="toggleSecao('secao-exercicios', this)">
+                    <span><i class="bi bi-code-slash me-2 text-primary"></i> Atividades Práticas com Múltiplas Abas (HTML5 Semântico)</span>
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+                <div id="secao-exercicios" class="sec-corpo" style="display: block;">
+                    <div class="lab-tabs-bar" role="tablist">
+                        <button class="lab-tab-btn active" id="tabBtn1" onclick="ativarAbaAtividade(1)">01. Landmarks</button>
+                        <button class="lab-tab-btn" id="tabBtn2" onclick="ativarAbaAtividade(2)">02. Atributo alt</button>
+                        <button class="lab-tab-btn" id="tabBtn3" onclick="ativarAbaAtividade(3)">03. Formulário</button>
+                        <button class="lab-tab-btn" id="tabBtn4" onclick="ativarAbaAtividade(4)">04. Missão VS Code</button>
+                    </div>
+
+                    <!-- ABA 1 -->
+                    <div class="lab-tab-panel active" id="tabPanel1">
+                        <div class="ex-item mb-0">
+                            <div class="ex-header">
+                                <span class="ex-num">1</span>
+                                <span class="ex-tipo ex-tipo-pratico">Gerador Semântico</span>
+                                <h4 class="h6 mb-0 fw-bold">Escolhendo a Tag Semântica Correta</h4>
+                            </div>
+                            <div class="ex-body">
+                                <p class="mb-2">Selecione o tipo de bloco que você precisa criar na página para ver a marcação HTML5 recomendada e por que não usar apenas <code>&lt;div&gt;</code>:</p>
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    <button class="status-chip-test selected" id="lmChip1" onclick="testarLandmark(1)">Menu Principal</button>
+                                    <button class="status-chip-test" id="lmChip2" onclick="testarLandmark(2)">Notícia Completa</button>
+                                    <button class="status-chip-test" id="lmChip3" onclick="testarLandmark(3)">Barra Lateral</button>
+                                    <button class="status-chip-test" id="lmChip4" onclick="testarLandmark(4)">Rodapé com Autoria</button>
+                                </div>
+                                <div class="console-box" id="lmCodeOut"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 2 -->
+                    <div class="lab-tab-panel" id="tabPanel2">
+                        <div class="ex-item mb-0">
+                            <div class="ex-header">
+                                <span class="ex-num">2</span>
+                                <span class="ex-tipo ex-tipo-teorico">Acessibilidade</span>
+                                <h4 class="h6 mb-0 fw-bold">Decidindo o Melhor Texto Alternativo (<code>alt</code>)</h4>
+                            </div>
+                            <div class="ex-body">
+                                <p class="mb-2">Nem toda imagem usa o mesmo estilo de <code>alt</code>. Teste os 3 casos mais comuns no Front-End:</p>
+                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                    <button class="status-chip-test selected" id="altChip1" onclick="testarAltCaso(1)">Foto de Notícia</button>
+                                    <button class="status-chip-test" id="altChip2" onclick="testarAltCaso(2)">Ícone Decorativo</button>
+                                    <button class="status-chip-test" id="altChip3" onclick="testarAltCaso(3)">Gráfico de Dados</button>
+                                </div>
+                                <div class="mini-lab-box small text-dark" id="altCasoBox"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 3 -->
+                    <div class="lab-tab-panel" id="tabPanel3">
+                        <div class="ex-item mb-0">
+                            <div class="ex-header">
+                                <span class="ex-num">3</span>
+                                <span class="ex-tipo ex-tipo-pratico">Formulários HTML5</span>
+                                <h4 class="h6 mb-0 fw-bold">Montador de Campo Acessível (<code>&lt;label&gt;</code> + <code>&lt;input&gt;</code>)</h4>
+                            </div>
+                            <div class="ex-body">
+                                <p class="mb-2">Escolha o tipo de dado que o formulário precisa coletar e observe como o atributo <code>type</code> melhora a validação e o teclado no celular:</p>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-sm-6">
+                                        <label class="small fw-bold font-monospace">Tipo do Campo</label>
+                                        <select class="form-select form-select-sm bg-white" id="formTipoSel" onchange="atualizarGeradorForm()">
+                                            <option value="email">E-mail (type="email")</option>
+                                            <option value="date">Data de Nascimento (type="date")</option>
+                                            <option value="tel">Telefone (type="tel")</option>
+                                            <option value="password">Senha (type="password")</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="small fw-bold font-monospace">Obrigatoriedade</label>
+                                        <select class="form-select form-select-sm bg-white" id="formReqSel" onchange="atualizarGeradorForm()">
+                                            <option value="yes">Obrigatório (required)</option>
+                                            <option value="no">Opcional</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="console-box" id="formGenOut"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 4 -->
+                    <div class="lab-tab-panel" id="tabPanel4">
+                        <div class="ex-item mb-0">
+                            <div class="ex-header">
+                                <span class="ex-num">4</span>
+                                <span class="ex-tipo ex-tipo-desafio">Desafio Prático</span>
+                                <h4 class="h6 mb-0 fw-bold">Missão VS Code: Portal de Notícias Semântico</h4>
+                            </div>
+                            <div class="ex-body">
+                                <ol class="mb-0">
+                                    <li>Crie um arquivo <code>index.html</code> começando com <code>&lt;!DOCTYPE html&gt;</code> e <code>&lt;html lang="pt-BR"&gt;</code>.</li>
+                                    <li>Inclua no <code>&lt;head&gt;</code> as metas de <code>charset="UTF-8"</code> e <code>viewport</code>.</li>
+                                    <li>No <code>&lt;body&gt;</code>, estruture um <code>&lt;header&gt;</code> com <code>&lt;h1&gt;</code> e <code>&lt;nav&gt;</code>, um <code>&lt;main&gt;</code> com dois <code>&lt;article&gt;</code> (cada um com <code>&lt;h2&gt;</code> e <code>&lt;figure&gt;</code>), um <code>&lt;aside&gt;</code> e um <code>&lt;footer&gt;</code>.</li>
+                                    <li>Adicione um pequeno formulário de newsletter com <code>&lt;label for="email"&gt;</code> conectado ao <code>&lt;input id="email" type="email" required&gt;</code> e um <code>&lt;button type="submit"&gt;</code>.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz -->
+                <button class="sec-toggle-btn" onclick="toggleSecao('secao-quiz', this)">
+                    <span><i class="bi bi-patch-question me-2 text-primary"></i> Quiz Completo de Validação (8 Questões)</span>
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+                <div id="secao-quiz" class="sec-corpo">
+                    <div class="quiz-q" data-index="1">
+                        <div class="quiz-pergunta"><span class="quiz-num">1</span><span>Para que serve a declaração <code>&lt;!DOCTYPE html&gt;</code> na primeira linha de uma página?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q1" data-correct="true"> <span>Instruir o navegador a renderizar o documento no modo padrão do HTML5 moderno.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q1" data-correct="false"> <span>Importar automaticamente o arquivo CSS da página.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q1" data-correct="false"> <span>Criar o título que aparece na aba do navegador.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> Sem o <code>&lt;!DOCTYPE html&gt;</code>, o navegador pode entrar em <em>quirks mode</em> (modo de compatibilidade antigo).</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="2">
+                        <div class="quiz-pergunta"><span class="quiz-num">2</span><span>Qual é a principal diferença semântica entre <code>&lt;article&gt;</code> e <code>&lt;section&gt;</code>?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q2" data-correct="false"> <span><code>&lt;article&gt;</code> só pode conter imagens e <code>&lt;section&gt;</code> só pode conter tabelas.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q2" data-correct="true"> <span><code>&lt;article&gt;</code> representa um conteúdo independente e autocontido (como uma notícia ou post), enquanto <code>&lt;section&gt;</code> agrupa uma seção temática de um documento.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q2" data-correct="false"> <span>Não existe diferença; ambas têm o mesmo comportamento que <code>&lt;br&gt;</code>.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> Um <code>&lt;article&gt;</code> faz sentido mesmo se for copiado e publicado isoladamente em outro site ou feed.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="3">
+                        <div class="quiz-pergunta"><span class="quiz-num">3</span><span>Quantos elementos <code>&lt;main&gt;</code> visíveis devem existir em uma página HTML5 bem estruturada?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q3" data-correct="true"> <span>Apenas <strong>um</strong>, contendo o conteúdo principal e exclusivo da página (sem repetir menu e rodapé).</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q3" data-correct="false"> <span>Um para cada parágrafo do texto.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q3" data-correct="false"> <span>Sempre três, dentro da tag <code>&lt;head&gt;</code>.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> O landmark <code>&lt;main&gt;</code> permite que usuários de leitores de tela pulem direto para o conteúdo central da página.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="4">
+                        <div class="quiz-pergunta"><span class="quiz-num">4</span><span>Por que não devemos pular níveis de títulos (por exemplo, ir de <code>&lt;h1&gt;</code> direto para <code>&lt;h4&gt;</code> apenas porque a letra é menor)?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q4" data-correct="false"> <span>Porque o navegador apaga tags <code>&lt;h4&gt;</code> automaticamente.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q4" data-correct="true"> <span>Porque os títulos definem a hierarquia lógica do documento para leitores de tela e SEO; tamanho visual deve ser controlado pelo CSS.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q4" data-correct="false"> <span>Porque <code>&lt;h4&gt;</code> só funciona dentro de tabelas.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> Sempre siga a ordem lógica (<code>h1 → h2 → h3</code>) e ajuste o tamanho visual com CSS (<code>font-size</code>).</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="5">
+                        <div class="quiz-pergunta"><span class="quiz-num">5</span><span>Quando uma imagem é <strong>puramente decorativa</strong> (não acrescenta informação ao texto), qual é a prática correta para o atributo <code>alt</code>?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q5" data-correct="true"> <span>Usar <code>alt=""</code> (vazio) para que leitores de tela ignorem a imagem sem ler o nome do arquivo.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q5" data-correct="false"> <span>Remover completamente o atributo <code>alt</code>.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q5" data-correct="false"> <span>Escrever <code>alt="imagem_final_02.png"</code>.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> Omitir o <code>alt</code> faz o leitor de tela anunciar o nome técnico do arquivo; já <code>alt=""</code> sinaliza que é apenas decoração.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="6">
+                        <div class="quiz-pergunta"><span class="quiz-num">6</span><span>Em um formulário HTML5, qual par de atributos conecta semanticamente um <code>&lt;label&gt;</code> ao seu respectivo <code>&lt;input&gt;</code>?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q6" data-correct="false"> <span><code>src</code> no label e <code>href</code> no input.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q6" data-correct="true"> <span><code>for="campoId"</code> no <code>&lt;label&gt;</code> e <code>id="campoId"</code> no <code>&lt;input&gt;</code>.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q6" data-correct="false"> <span><code>class</code> no label e <code>alt</code> no input.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> Quando <code>for</code> e <code>id</code> coincidem, clicar no texto do rótulo foca automaticamente o campo e o leitor de tela anuncia seu propósito.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="7">
+                        <div class="quiz-pergunta"><span class="quiz-num">7</span><span>Em uma tabela semântica de notas escolares, qual tag deve marcar as células de cabeçalho de coluna (como "Disciplina" e "Nota")?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q7" data-correct="true"> <span><code>&lt;th scope="col"&gt;</code> dentro de <code>&lt;thead&gt;</code>.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q7" data-correct="false"> <span><code>&lt;td&gt;&lt;b&gt;...&lt;/b&gt;&lt;/td&gt;</code> dentro de <code>&lt;footer&gt;</code>.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q7" data-correct="false"> <span><code>&lt;li&gt;</code> dentro de <code>&lt;ol&gt;</code>.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> <code>&lt;th&gt;</code> com <code>scope="col"</code> associa o cabeçalho da coluna a todos os dados abaixo dele.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="8">
+                        <div class="quiz-pergunta"><span class="quiz-num">8</span><span>Por que devemos usar <code>&lt;button&gt;</code> em vez de <code>&lt;div onclick="..."&gt;</code> para ações interativas?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q8" data-correct="false"> <span>Porque <code>&lt;div&gt;</code> não aceita cores de fundo no CSS.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q8" data-correct="true"> <span>Porque <code>&lt;button&gt;</code> já possui foco via tecla Tab, ativação por Enter/Espaço e papel semântico nativo para leitores de tela.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q8" data-correct="false"> <span>Porque <code>&lt;button&gt;</code> só existe no JavaScript.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> Elementos nativos como <code>&lt;button&gt;</code> e <code>&lt;a href&gt;</code> entregam acessibilidade de teclado gratuitamente.</div>
+                    </div>
+
+                    <button class="quiz-submit" onclick="verificarQuiz()">Verificar Respostas</button>
+                    <div id="quiz-resultado-geral" class="quiz-resultado"></div>
+                </div>
+            </section>
+
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <a href="frontend-aula-01.html" class="study-nav-card">
+                        <span class="small text-muted d-block"><i class="bi bi-arrow-left"></i> Aula Anterior</span>
+                        <strong>Front-End 01 — Como a Internet Funciona (Web &amp; HTTP)</strong>
+                    </a>
+                </div>
+                <div class="col-sm-6">
+                    <a href="frontend-aula-03.html" class="study-nav-card text-sm-end">
+                        <span class="small text-muted d-block">Próxima Aula <i class="bi bi-arrow-right"></i></span>
+                        <strong>Front-End 03 — Estilização com CSS3 &amp; Flexbox</strong>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <section class="study-sidecard">
+                <h3 class="h6 fw-bold mb-1 text-primary"><i class="bi bi-layers-fill me-1"></i> Componente: Front-End</h3>
+                <p class="small text-secondary mb-3">Fundamentos da Web e construção de interfaces.</p>
+                <div class="mb-3">
+                    <a href="frontend-aula-01.html" class="side-list-item">
+                        01. Como a Internet Funciona (Web &amp; HTTP)
+                    </a>
+                    <a href="frontend-aula-02.html" class="side-list-item active">
+                        02. Estrutura HTML5 Semântica
+                    </a>
+                    <a href="frontend-aula-03.html" class="side-list-item">
+                        03. Estilização com CSS3 &amp; Flexbox
+                    </a>
+                </div>
+                <a href="../index.html" class="glass-btn w-100 justify-content-center">
+                    <i class="bi bi-grid"></i> Ver Todas as Divisões
+                </a>
+            </section>
+
+            <section class="study-sidecard">
+                <h3 class="h6 fw-bold mb-2"><i class="bi bi-list-check text-primary me-1"></i> Roteiro das 8 Estações</h3>
+                <ol class="small text-secondary ps-3 mb-0" style="line-height: 1.75;">
+                    <li>Anatomia do Documento HTML5 (&lt;head&gt; &amp; &lt;body&gt;)</li>
+                    <li>Hierarquia de Títulos (h1–h6) &amp; Outline</li>
+                    <li>Div Soup vs. Landmarks Semânticos</li>
+                    <li>Listas Estruturadas &amp; Links Seguros</li>
+                    <li>Mídia Acessível (&lt;img&gt;, alt &amp; &lt;figure&gt;)</li>
+                    <li>Tabelas Semânticas (&lt;thead&gt;, &lt;th scope&gt;)</li>
+                    <li>Formulários Acessíveis (&lt;label&gt; &amp; inputs)</li>
+                    <li>Auditoria Interativa de A11y &amp; SEO</li>
+                </ol>
+            </section>
+        </div>
+    </div>
+</main>
+
+<!-- =========================================================================
+     MODAL TELA CHEIA — TEMA LIQUID GLASS CLARO & CANTOS RETOS
+     ========================================================================= -->
+<div id="aulaModal">
+    
+    <!-- FAIXA 1 DO TOPO -->
+    <div class="rpg-topbar-row1">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rpg-brand-icon"><i class="bi bi-filetype-html"></i></div>
+            <div>
+                <span class="rpg-eyebrow">FRONT-END • AULA 02 INTERATIVA</span>
+                <h3 class="rpg-main-title">Estrutura HTML5 Semântica — Do DOCTYPE à Acessibilidade</h3>
+            </div>
+        </div>
+
+        <div class="rpg-ctrl-group">
+            <button class="rpg-btn-box" id="topBtnPrev" onclick="mudarSlide(-1)" disabled title="Fase Anterior">◀</button>
+            <span class="font-monospace small fw-bold text-dark px-2" id="topSlideCount">1 / 9</span>
+            <button class="rpg-btn-box" id="topBtnNext" onclick="mudarSlide(1)" title="Próxima Fase">▶</button>
+
+            <div class="rpg-zoom-box ms-2 d-none d-sm-flex">
+                <button class="rpg-zoom-btn" onclick="aulaFonte(-1)" title="Diminuir fonte">−</button>
+                <span class="rpg-zoom-val" id="aulaFonteVal">100%</span>
+                <button class="rpg-zoom-btn" onclick="aulaFonte(1)" title="Aumentar fonte">+</button>
+            </div>
+
+            <button class="rpg-btn-box ms-1" onclick="aulaModalFS()" title="Tela Cheia"><i class="bi bi-fullscreen" id="iconeFS"></i></button>
+            <button class="rpg-btn-box ms-1 text-danger border-danger" onclick="fecharModalAula()" title="Fechar"><i class="bi bi-x-lg"></i></button>
+        </div>
+    </div>
+
+    <!-- FAIXA 2 DO TOPO -->
+    <div class="rpg-topbar-row2">
+        <div class="rpg-phase-label">
+            FASE <span class="f-num" id="rpgPhaseNum">01</span> · <span id="rpgPhaseName">ANATOMIA DO DOCUMENTO HTML5</span>
+        </div>
+
+        <div class="rpg-track-wrapper">
+            <div class="rpg-track-bg"></div>
+            <div class="rpg-track-fill" id="rpgTrackFill"></div>
+
+            <!-- Personagem Voxel -->
+            <div class="minecraft-walker" id="mcWalker">
+                <svg width="26" height="30" viewBox="0 0 12 14" xmlns="http://www.w3.org/2000/svg" style="shape-rendering: crispEdges;">
+                    <rect x="3" y="0" width="6" height="2" fill="#f59e0b"/>
+                    <rect x="3" y="2" width="6" height="3" fill="#0284c7"/>
+                    <rect x="4" y="3" width="1" height="1" fill="#ffffff"/>
+                    <rect x="7" y="3" width="1" height="1" fill="#ffffff"/>
+                    <rect x="3" y="5" width="6" height="4" fill="#0369a1"/>
+                    <rect x="9" y="4" width="1" height="5" fill="#f59e0b"/>
+                    <rect x="4" y="9" width="1.5" height="4" fill="#0f172a"/>
+                    <rect x="6.5" y="9" width="1.5" height="4" fill="#0f172a"/>
+                </svg>
+            </div>
+
+            <div class="rpg-nodes-list" id="rpgNodesList">
+                <button class="rpg-node current" onclick="irParaSlide(0)" title="01. Anatomia do Documento"></button>
+                <button class="rpg-node" onclick="irParaSlide(1)" title="02. Hierarquia de Títulos"></button>
+                <button class="rpg-node" onclick="irParaSlide(2)" title="03. Div Soup vs Landmarks"></button>
+                <button class="rpg-node" onclick="irParaSlide(3)" title="04. Listas & Links"></button>
+                <button class="rpg-node" onclick="irParaSlide(4)" title="05. Mídia & Alt"></button>
+                <button class="rpg-node" onclick="irParaSlide(5)" title="06. Tabelas Semânticas"></button>
+                <button class="rpg-node" onclick="irParaSlide(6)" title="07. Formulários Acessíveis"></button>
+                <button class="rpg-node" onclick="irParaSlide(7)" title="08. Auditoria A11y & SEO"></button>
+                <button class="rpg-node" onclick="irParaSlide(8)" title="09. Portal Final"></button>
+            </div>
+        </div>
+
+        <div class="rpg-stats-panel">
+            <div class="rpg-xp-wrap d-none d-md-flex">
+                <span class="rpg-xp-text">XP</span>
+                <div class="rpg-xp-bar">
+                    <div class="rpg-xp-fill" id="rpgXpFill"></div>
+                </div>
+            </div>
+            <div class="rpg-coin-pill">
+                <span class="rpg-coin-icon">$</span>
+                <span id="rpgCoinVal">25</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÁREA DOS SLIDES -->
+    <div class="slide-deck-container" id="slideDeckArea">
+
+        <!-- FASE 01: ANATOMIA DO DOCUMENTO HTML5 -->
+        <div class="slide-card active" data-title="ANATOMIA DO DOCUMENTO HTML5">
+            <span class="fase-badge">FASE 01 DE 09 • ESQUELETO BASE</span>
+            <h2 class="h3 fw-bold mb-2">Dissecando um Documento HTML5 Profissional</h2>
+            <p class="small text-secondary">Todo site começa com uma estrutura mínima obrigatória. Clique em cada linha abaixo para entender o papel de cada tag no navegador:</p>
+
+            <div class="simulador-box">
+                <div class="row g-3 align-items-stretch">
+                    <div class="col-md-7">
+                        <button class="code-line-btn active" id="docL1" onclick="inspecionarDoc(1)">&lt;!DOCTYPE html&gt;</button>
+                        <button class="code-line-btn" id="docL2" onclick="inspecionarDoc(2)">&lt;html lang="pt-BR"&gt;</button>
+                        <button class="code-line-btn" id="docL3" onclick="inspecionarDoc(3)">&nbsp;&nbsp;&lt;head&gt; &lt;meta charset="UTF-8"&gt;</button>
+                        <button class="code-line-btn" id="docL4" onclick="inspecionarDoc(4)">&nbsp;&nbsp;&nbsp;&nbsp;&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</button>
+                        <button class="code-line-btn" id="docL5" onclick="inspecionarDoc(5)">&nbsp;&nbsp;&nbsp;&nbsp;&lt;title&gt;Meu Site Semântico&lt;/title&gt; &lt;/head&gt;</button>
+                        <button class="code-line-btn mb-0" id="docL6" onclick="inspecionarDoc(6)">&nbsp;&nbsp;&lt;body&gt; ... conteúdo visível ... &lt;/body&gt;</button>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="glass-subcard h-100" style="border-left: 4px solid var(--accent);">
+                            <span class="badge bg-primary font-monospace mb-2" id="docBadge">DECLARAÇÃO DE TIPO</span>
+                            <h4 class="h6 fw-bold text-dark" id="docTitle">&lt;!DOCTYPE html&gt;</h4>
+                            <p class="small text-secondary mb-0" id="docDesc">Informa ao navegador que o documento segue o padrão moderno do <strong>HTML5</strong>, evitando o modo de compatibilidade legado (<em>quirks mode</em>).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FASE 02: HIERARQUIA DE TÍTULOS -->
+        <div class="slide-card" data-title="HIERARQUIA DE TÍTULOS (H1–H6)">
+            <span class="fase-badge">FASE 02 DE 09 • OUTLINE &amp; LEGIBILIDADE</span>
+            <h2 class="h3 fw-bold mb-2">Hierarquia de Títulos (<code>&lt;h1&gt;</code> a <code>&lt;h6&gt;</code>) e Textos</h2>
+            <p class="small text-secondary">Os títulos funcionam como o <strong>sumário de um livro</strong>. Alterne entre um documento bem estruturado e um com erros de hierarquia para ver como o Google e leitores de tela interpretam a página:</p>
+
+            <div class="simulador-box">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button class="glass-btn glass-btn-primary btn-sm" id="btnHeadGood" onclick="simularHeadings('good')">
+                        <i class="bi bi-check-circle"></i> Hierarquia Correta (h1 → h2 → h3)
+                    </button>
+                    <button class="glass-btn btn-sm text-danger" id="btnHeadBad" onclick="simularHeadings('bad')">
+                        <i class="bi bi-exclamation-triangle"></i> Erro Comum (Pular níveis / 2x h1)
+                    </button>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="console-box h-100" id="headCodeBox"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-subcard h-100" id="headOutlineBox" style="border-left: 4px solid #16a34a;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FASE 03: DIV SOUP VS LANDMARKS SEMÂNTICOS -->
+        <div class="slide-card" data-title="DIV SOUP VS LANDMARKS">
+            <span class="fase-badge">FASE 03 DE 09 • ARQUITETURA SEMÂNTICA</span>
+            <h2 class="h3 fw-bold mb-2">Fim da "Sopa de Divs": Landmarks do HTML5</h2>
+            <p class="small text-secondary">Compare o código genérico com o HTML5 Semântico e clique em cada zona do wireframe para inspecionar seu papel:</p>
+
+            <div class="simulador-box">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button class="glass-btn glass-btn-primary btn-sm" id="btnModeSem" onclick="alternarModoWire('sem')">Modo HTML5 Semântico</button>
+                    <button class="glass-btn btn-sm text-danger" id="btnModeDiv" onclick="alternarModoWire('div')">Modo Antigo (Só &lt;div&gt;)</button>
+                </div>
+
+                <div class="row g-3 align-items-stretch">
+                    <div class="col-md-6">
+                        <div class="d-grid gap-2">
+                            <button class="wire-zone active" id="wz-header" onclick="inspecionarZona('header')">&lt;header&gt; Logo + &lt;nav&gt; Menu</button>
+                            <div class="row g-2">
+                                <div class="col-8">
+                                    <button class="wire-zone h-100" id="wz-main" onclick="inspecionarZona('main')">
+                                        &lt;main&gt; Conteúdo Principal<br>
+                                        <span class="text-secondary" style="font-size:0.7rem;">&lt;section&gt; + &lt;article&gt;</span>
+                                    </button>
+                                </div>
+                                <div class="col-4">
+                                    <button class="wire-zone h-100" id="wz-aside" onclick="inspecionarZona('aside')">&lt;aside&gt;<br><span class="text-secondary" style="font-size:0.7rem;">Apoio</span></button>
+                                </div>
+                            </div>
+                            <button class="wire-zone" id="wz-footer" onclick="inspecionarZona('footer')">&lt;footer&gt; Direitos &amp; Contatos</button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-subcard h-100" style="border-left: 4px solid var(--accent);">
+                            <span class="badge bg-primary font-monospace mb-2" id="wzRole">ROLE: banner / navigation</span>
+                            <h4 class="h6 fw-bold text-dark" id="wzTitle">&lt;header&gt; e &lt;nav&gt;</h4>
+                            <p class="small text-secondary mb-2" id="wzDesc">Identifica o cabeçalho introdutório e o bloco principal de navegação do site. Leitores de tela permitem saltar direto para o menu.</p>
+                            <div class="console-box" id="wzSnippet"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FASE 04: LISTAS & LINKS -->
+        <div class="slide-card" data-title="LISTAS E LINKS SEMÂNTICOS">
+            <span class="fase-badge">FASE 04 DE 09 • CONECTANDO CONTEÚDOS</span>
+            <h2 class="h3 fw-bold mb-2">Listas (<code>&lt;ul&gt;</code>, <code>&lt;ol&gt;</code>, <code>&lt;dl&gt;</code>) e Links (<code>&lt;a&gt;</code>)</h2>
+            <p class="small text-secondary">Menus de navegação devem ser listas <code>&lt;ul&gt;</code> dentro de <code>&lt;nav&gt;</code>, passos em ordem usam <code>&lt;ol&gt;</code> e glossários usam <code>&lt;dl&gt;</code>. Teste abaixo:</p>
+
+            <div class="simulador-box">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button class="glass-btn glass-btn-primary btn-sm" onclick="simularLista('ul')">&lt;ul&gt; Lista Não Ordenada</button>
+                    <button class="glass-btn btn-sm" onclick="simularLista('ol')">&lt;ol&gt; Lista Ordenada</button>
+                    <button class="glass-btn btn-sm" onclick="simularLista('dl')">&lt;dl&gt; Lista de Definições</button>
+                    <button class="glass-btn btn-sm" onclick="simularLista('link')">&lt;a&gt; Link Externo Seguro</button>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="console-box h-100" id="listCodeBox"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mini-browser h-100">
+                            <div class="mini-browser-top">
+                                <span class="mb-sq bg-danger"></span><span class="mb-sq bg-warning"></span><span class="mb-sq bg-success"></span>
+                                <span class="ms-2">Renderização no Navegador</span>
+                            </div>
+                            <div class="p-3 small" id="listPreviewBox"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FASE 05: MÍDIA ACESSÍVEL -->
+        <div class="slide-card" data-title="MÍDIA ACESSÍVEL E ALT">
+            <span class="fase-badge">FASE 05 DE 09 • IMAGENS &amp; LEGENDAS</span>
+            <h2 class="h3 fw-bold mb-2">Imagens Semânticas: <code>&lt;figure&gt;</code>, <code>&lt;figcaption&gt;</code> e <code>alt</code></h2>
+            <p class="small text-secondary">O que acontece quando a internet falha ou uma pessoa cega acessa sua página? Teste os 3 modos abaixo simulando uma imagem quebrada:</p>
+
+            <div class="simulador-box">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button class="glass-btn glass-btn-primary btn-sm" onclick="simularImgAlt('bom')">1. Com alt Descritivo + &lt;figure&gt;</button>
+                    <button class="glass-btn btn-sm" onclick="simularImgAlt('decor')">2. Imagem Decorativa (alt="")</button>
+                    <button class="glass-btn btn-sm text-danger" onclick="simularImgAlt('ruim')">3. Sem atributo alt (Erro!)</button>
+                </div>
+
+                <div class="row g-3 align-items-stretch">
+                    <div class="col-md-6">
+                        <div class="console-box h-100" id="altCodeSim"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-subcard h-100" id="altReaderSim" style="border-left: 4px solid var(--accent);"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FASE 06: TABELAS SEMÂNTICAS -->
+        <div class="slide-card" data-title="TABELAS SEMÂNTICAS">
+            <span class="fase-badge">FASE 06 DE 09 • DADOS TABULARES</span>
+            <h2 class="h3 fw-bold mb-2">Estruturando Tabelas com <code>&lt;caption&gt;</code>, <code>&lt;thead&gt;</code> e <code>&lt;th&gt;</code></h2>
+            <p class="small text-secondary">Tabelas servem exclusivamente para <strong>dados tabulares</strong> (nunca para criar layout da página!). Clique nas partes da tabela para inspecionar suas tags:</p>
+
+            <div class="simulador-box">
+                <div class="row g-3 align-items-start">
+                    <div class="col-md-7">
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <button class="status-chip-test selected" id="tbBtn1" onclick="inspecionarTabela('caption')">&lt;caption&gt;</button>
+                            <button class="status-chip-test" id="tbBtn2" onclick="inspecionarTabela('thead')">&lt;thead&gt; + &lt;th scope="col"&gt;</button>
+                            <button class="status-chip-test" id="tbBtn3" onclick="inspecionarTabela('tbody')">&lt;tbody&gt; + &lt;td&gt;</button>
+                            <button class="status-chip-test" id="tbBtn4" onclick="inspecionarTabela('tfoot')">&lt;tfoot&gt;</button>
+                        </div>
+                        <table class="table table-sm table-bordered bg-white mb-0 small">
+                            <caption class="caption-top fw-bold text-primary font-monospace" id="tbCap">Boletim — Trilha Front-End</caption>
+                            <thead class="table-light" id="tbHead">
+                                <tr>
+                                    <th scope="col">Aula</th>
+                                    <th scope="col">Tema</th>
+                                    <th scope="col">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbBody">
+                                <tr><td>01</td><td>Web &amp; HTTP</td><td>Concluída</td></tr>
+                                <tr><td>02</td><td>HTML5 Semântico</td><td>Em andamento</td></tr>
+                            </tbody>
+                            <tfoot class="table-light fw-bold" id="tbFoot">
+                                <tr><td colspan="2">Total de Aulas Ativas</td><td>3 Aulas</td></tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="glass-subcard h-100" style="border-left: 4px solid var(--accent);">
+                            <span class="badge bg-primary font-monospace mb-2" id="tbTagBadge">&lt;caption&gt;</span>
+                            <p class="small text-secondary mb-0" id="tbTagDesc">Define o título acessível da tabela. Leitores de tela leem o <code>&lt;caption&gt;</code> antes de percorrer linhas e colunas.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FASE 07: FORMULÁRIOS ACESSÍVEIS -->
+        <div class="slide-card" data-title="FORMULÁRIOS ACESSÍVEIS">
+            <span class="fase-badge">FASE 07 DE 09 • ENTRADA DE DADOS</span>
+            <h2 class="h3 fw-bold mb-2">Formulários Semânticos: <code>&lt;fieldset&gt;</code>, <code>&lt;label&gt;</code> e Validação Nativa</h2>
+            <p class="small text-secondary">Teste o formulário interativo abaixo! Clique diretamente nos <strong>rótulos (labels)</strong> para ver o foco ir automaticamente para o campo, e tente enviar vazio:</p>
+
+            <div class="simulador-box">
+                <div class="row g-3 align-items-stretch">
+                    <div class="col-md-6">
+                        <form id="demoSemForm" onsubmit="enviarFormDemo(event)" class="glass-subcard h-100">
+                            <fieldset class="border p-3 mb-2">
+                                <legend class="float-none w-auto px-2 small fw-bold text-primary font-monospace">&lt;legend&gt; Inscrição na Oficina</legend>
+                                <div class="mb-2">
+                                    <label for="demoNome" class="form-label small fw-bold mb-1">Nome Completo (clique no rótulo!)</label>
+                                    <input type="text" id="demoNome" class="form-control form-control-sm" placeholder="Ex: Ana Souza" required>
+                                </div>
+                                <div class="mb-2">
+                                    <label for="demoEmail" class="form-label small fw-bold mb-1">E-mail Escolar (type="email")</label>
+                                    <input type="email" id="demoEmail" class="form-control form-control-sm" placeholder="ana@escola.pr.gov.br" required>
+                                </div>
+                                <button type="submit" class="glass-btn glass-btn-primary btn-sm mt-1">
+                                    <i class="bi bi-send"></i> Validar com HTML5
+                                </button>
+                            </fieldset>
+                            <div class="small font-monospace text-success fw-bold" id="demoFormMsg"></div>
+                        </form>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="console-box h-100">&lt;form&gt;
+  &lt;fieldset&gt;
+    &lt;legend&gt;Inscrição na Oficina&lt;/legend&gt;
+
+    &lt;label for="demoNome"&gt;Nome&lt;/label&gt;
+    &lt;input id="demoNome" type="text" required&gt;
+
+    &lt;label for="demoEmail"&gt;E-mail&lt;/label&gt;
+    &lt;input id="demoEmail" type="email" required&gt;
+
+    &lt;button type="submit"&gt;Enviar&lt;/button&gt;
+  &lt;/fieldset&gt;
+&lt;/form&gt;</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FASE 08: AUDITORIA DE ACESSIBILIDADE & SEO -->
+        <div class="slide-card" data-title="AUDITORIA A11Y & SEO">
+            <span class="fase-badge">FASE 08 DE 09 • CONSERTE OS BUGS</span>
+            <h2 class="h3 fw-bold mb-2">Laboratório de Auditoria: Conserte os 4 Erros Semânticos</h2>
+            <p class="small text-secondary">Clique em cada erro encontrado no código abaixo para aplicar a correção HTML5 e elevar a pontuação de Acessibilidade/SEO para <strong>100/100</strong>:</p>
+
+            <div class="simulador-box">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold font-monospace text-dark">Pontuação de Acessibilidade &amp; SEO (Lighthouse):</span>
+                    <span class="font-monospace fw-bold text-primary" id="a11yScoreTxt">40 / 100</span>
+                </div>
+                <div class="score-meter-bg mb-3">
+                    <div class="score-meter-fill" id="a11yScoreBar" style="width: 40%; background: #dc2626;">40%</div>
+                </div>
+
+                <button class="bug-fix-btn" id="bugBtn1" onclick="corrigirBugA11y(1)">
+                    <span><strong>Erro 1:</strong> <code>&lt;html&gt;</code> sem atributo de idioma (<code>lang</code>).</span>
+                    <span class="badge bg-danger font-monospace" id="bugTag1">Corrigir</span>
+                </button>
+                <button class="bug-fix-btn" id="bugBtn2" onclick="corrigirBugA11y(2)">
+                    <span><strong>Erro 2:</strong> <code>&lt;img src="capa.jpg"&gt;</code> sem texto alternativo (<code>alt</code>).</span>
+                    <span class="badge bg-danger font-monospace" id="bugTag2">Corrigir</span>
+                </button>
+                <button class="bug-fix-btn" id="bugBtn3" onclick="corrigirBugA11y(3)">
+                    <span><strong>Erro 3:</strong> Botão feito com <code>&lt;div onclick="salvar()"&gt;Salvar&lt;/div&gt;</code>.</span>
+                    <span class="badge bg-danger font-monospace" id="bugTag3">Corrigir</span>
+                </button>
+                <button class="bug-fix-btn mb-0" id="bugBtn4" onclick="corrigirBugA11y(4)">
+                    <span><strong>Erro 4:</strong> <code>&lt;input id="cpf"&gt;</code> sem <code>&lt;label for="cpf"&gt;</code> conectado.</span>
+                    <span class="badge bg-danger font-monospace" id="bugTag4">Corrigir</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- FASE 09: PORTAL DE CONCLUSÃO -->
+        <div class="slide-card" data-title="MISSÃO CONCLUÍDA!">
+            <div class="finish-portal-box">
+                <div class="display-3 mb-2">🧱🏆</div>
+                <span class="fase-badge">FASE FINAL • 8 LABORATÓRIOS DOMINADOS</span>
+                <h2 class="h2 fw-extrabold text-dark mb-2">Parabéns! Você Dominou o HTML5 Semântico!</h2>
+                <p class="text-secondary mb-4" style="max-width: 640px; margin: 0 auto;">
+                    Você agora sabe construir páginas estruturadas com <strong>Landmarks</strong>, <strong>Headings hierárquicos</strong>, <strong>Mídia acessível</strong>, <strong>Tabelas</strong> e <strong>Formulários semânticos</strong>. O próximo passo é dar forma, cor e layout moderno a essa estrutura com <strong>CSS3 &amp; Flexbox</strong>!
+                </p>
+
+                <div class="d-flex justify-content-center gap-3 mb-4 flex-wrap">
+                    <div class="px-4 py-2 bg-white border text-warning font-monospace fw-bold">
+                        ⭐ 100% XP Completo
+                    </div>
+                    <div class="px-4 py-2 bg-white border text-primary font-monospace fw-bold">
+                        💰 +225 Moedas Conquistadas
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <button class="glass-btn px-4 py-2" onclick="fecharModalAula()">
+                        <i class="bi bi-patch-question"></i> Fazer o Quiz (8 Questões)
+                    </button>
+                    <a href="frontend-aula-03.html" class="next-lesson-cta">
+                        <span>Avançar para Front-End 03: CSS3 &amp; Flexbox</span>
+                        <i class="bi bi-arrow-right-circle-fill fs-5"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide-nav-bar">
+            <button class="glass-btn px-3" id="btnPrevSlide" onclick="mudarSlide(-1)" disabled><i class="bi bi-arrow-left"></i> Fase Anterior</button>
+            <span class="font-monospace small fw-bold text-secondary" id="indicadorSlide">Fase 1 de 9</span>
+            <button class="glass-btn glass-btn-primary px-3" id="btnNextSlide" onclick="mudarSlide(1)">Próxima Fase <i class="bi bi-arrow-right"></i></button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+<script>
+// ===== MODAL & NAVEGAÇÃO =====
+function abrirModalAula() {
+    document.getElementById('aulaModal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    atualizarBarraRPG();
+}
+function fecharModalAula() {
+    document.getElementById('aulaModal').style.display = 'none';
+    document.body.style.overflow = '';
+    if (document.fullscreenElement) document.exitFullscreen();
+}
+function aulaModalFS() {
+    var modal = document.getElementById('aulaModal');
+    if (!document.fullscreenElement) modal.requestFullscreen();
+    else document.exitFullscreen();
+}
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !document.fullscreenElement) fecharModalAula();
+    if (document.getElementById('aulaModal').style.display === 'flex') {
+        if (e.key === 'ArrowRight') mudarSlide(1);
+        if (e.key === 'ArrowLeft') mudarSlide(-1);
+    }
+});
+
+var aulaZoomNivel = 100;
+function aulaFonte(dir) {
+    var novo = aulaZoomNivel + dir * 10;
+    if (novo < 70 || novo > 150) return;
+    aulaZoomNivel = novo;
+    document.getElementById('slideDeckArea').style.zoom = aulaZoomNivel / 100;
+    document.getElementById('aulaFonteVal').textContent = aulaZoomNivel + '%';
+}
+
+var slideAtual = 0;
+var slides = document.querySelectorAll('.slide-card');
+var nodes = document.querySelectorAll('#rpgNodesList .rpg-node');
+
+function mudarSlide(dir) { irParaSlide(slideAtual + dir); }
+
+function irParaSlide(index) {
+    if (index < 0 || index >= slides.length) return;
+    slides[slideAtual].classList.remove('active');
+    slideAtual = index;
+    slides[slideAtual].classList.add('active');
+    atualizarBarraRPG();
+}
+
+function atualizarBarraRPG() {
+    var total = slides.length;
+    var pctTrilha = total > 1 ? (slideAtual / (total - 1)) * 100 : 0;
+    var pctXP = Math.round(((slideAtual + 1) / total) * 100);
+
+    document.getElementById('rpgTrackFill').style.width = pctTrilha + '%';
+    var walker = document.getElementById('mcWalker');
+    walker.style.left = pctTrilha + '%';
+    walker.classList.remove('jumping');
+    void walker.offsetWidth;
+    walker.classList.add('jumping');
+
+    nodes.forEach(function(n, i) {
+        n.classList.remove('completed', 'current');
+        if (i < slideAtual) n.classList.add('completed');
+        else if (i === slideAtual) n.classList.add('current');
+    });
+
+    var numStr = (slideAtual + 1) < 10 ? '0' + (slideAtual + 1) : (slideAtual + 1);
+    document.getElementById('rpgPhaseNum').textContent = numStr;
+    document.getElementById('rpgPhaseName').textContent = slides[slideAtual].dataset.title;
+    document.getElementById('topSlideCount').textContent = (slideAtual + 1) + ' / ' + total;
+    document.getElementById('indicadorSlide').textContent = 'Fase ' + (slideAtual + 1) + ' de ' + total;
+
+    document.getElementById('rpgXpFill').style.width = pctXP + '%';
+    document.getElementById('rpgCoinVal').textContent = (slideAtual + 1) * 25;
+
+    var isFirst = (slideAtual === 0);
+    var isLast = (slideAtual === total - 1);
+    document.getElementById('btnPrevSlide').disabled = isFirst;
+    document.getElementById('topBtnPrev').disabled = isFirst;
+    document.getElementById('btnNextSlide').disabled = isLast;
+    document.getElementById('topBtnNext').disabled = isLast;
+}
+
+// ===== FASE 01: ANATOMIA DO DOCUMENTO =====
+function inspecionarDoc(n) {
+    for (var i = 1; i <= 6; i++) document.getElementById('docL' + i).classList.toggle('active', i === n);
+    var info = {
+        1: ['DECLARAÇÃO DE TIPO', '<!DOCTYPE html>', 'Avisa o navegador para usar o modo padrão do HTML5 moderno (sem modo legado). Deve ser sempre a linha 1.'],
+        2: ['IDIOMA DA PÁGINA', '<html lang="pt-BR">', 'Define o idioma principal do documento. Essencial para a pronúncia correta em leitores de tela e tradutores automáticos.'],
+        3: ['CODIFICAÇÃO DE CARACTERES', '<meta charset="UTF-8">', 'Garante que acentos (á, ç, õ) e emojis apareçam corretamente sem virar símbolos estranhos.'],
+        4: ['RESPONSIVIDADE MOBILE', '<meta name="viewport" ...>', 'Ajusta a largura lógica da página à tela do smartphone, evitando que o site apareça minúsculo no celular.'],
+        5: ['TÍTULO DA ABA E SEO', '<title>Meu Site Semântico</title>', 'Define o texto exibido na aba do navegador, nos favoritos e como título principal nos resultados do Google.'],
+        6: ['CONTEÚDO VISÍVEL', '<body> ... </body>', 'Envolve tudo o que o usuário vê e interage na tela: cabeçalho, navegação, conteúdo principal, imagens e rodapé.']
+    };
+    document.getElementById('docBadge').textContent = info[n][0];
+    document.getElementById('docTitle').textContent = info[n][1];
+    document.getElementById('docDesc').textContent = info[n][2];
+}
+
+// ===== FASE 02: HIERARQUIA DE TÍTULOS =====
+function simularHeadings(modo) {
+    document.getElementById('btnHeadGood').classList.toggle('glass-btn-primary', modo === 'good');
+    document.getElementById('btnHeadBad').classList.toggle('glass-btn-primary', modo === 'bad');
+    var code = document.getElementById('headCodeBox');
+    var out = document.getElementById('headOutlineBox');
+    if (modo === 'good') {
+        code.textContent = '<h1>Portal de Ciências</h1>\n  <h2>1. Energia Solar</h2>\n    <h3>Como funcionam os painéis</h3>\n    <h3>Vantagens no Paraná</h3>\n  <h2>2. Energia Eólica</h2>';
+        out.style.borderLeftColor = '#16a34a';
+        out.innerHTML = '<span class="badge bg-success font-monospace mb-2">OUTLINE VÁLIDO ✓</span>' +
+            '<div class="small font-monospace text-dark">' +
+            '<div><strong>H1</strong> Portal de Ciências</div>' +
+            '<div class="ms-3"><strong>H2</strong> 1. Energia Solar</div>' +
+            '<div class="ms-5 text-secondary"><strong>H3</strong> Como funcionam os painéis</div>' +
+            '<div class="ms-5 text-secondary"><strong>H3</strong> Vantagens no Paraná</div>' +
+            '<div class="ms-3"><strong>H2</strong> 2. Energia Eólica</div></div>' +
+            '<p class="small text-success mt-2 mb-0">Leitores de tela navegam perfeitamente por níveis lógicos!</p>';
+    } else {
+        code.textContent = '<h1>Logo</h1>\n<h1>Portal de Ciências</h1>  <!-- 2x H1! -->\n<h4>1. Energia Solar</h4>   <!-- Pulou H2 e H3! -->\n<p><b>Subtítulo falso</b></p>';
+        out.style.borderLeftColor = '#dc2626';
+        out.innerHTML = '<span class="badge bg-danger font-monospace mb-2">HIERARQUIA QUEBRADA ✗</span>' +
+            '<div class="small text-danger">' +
+            '• Múltiplos <code>&lt;h1&gt;</code> confundem o tópico central.<br>' +
+            '• Pular de <code>&lt;h1&gt;</code> para <code>&lt;h4&gt;</code> quebra a árvore de navegação.<br>' +
+            '• Usar <code>&lt;p&gt;&lt;b&gt;</code> não aparece no sumário de acessibilidade.</div>';
+    }
+}
+
+// ===== FASE 03: WIREFRAME LANDMARKS =====
+var modoWire = 'sem';
+var zonaAtual = 'header';
+function alternarModoWire(m) {
+    modoWire = m;
+    document.getElementById('btnModeSem').classList.toggle('glass-btn-primary', m === 'sem');
+    document.getElementById('btnModeDiv').classList.toggle('glass-btn-primary', m === 'div');
+    if (m === 'sem') {
+        document.getElementById('wz-header').innerHTML = '&lt;header&gt; Logo + &lt;nav&gt; Menu';
+        document.getElementById('wz-main').innerHTML = '&lt;main&gt; Conteúdo Principal<br><span class="text-secondary" style="font-size:0.7rem;">&lt;section&gt; + &lt;article&gt;</span>';
+        document.getElementById('wz-aside').innerHTML = '&lt;aside&gt;<br><span class="text-secondary" style="font-size:0.7rem;">Apoio</span>';
+        document.getElementById('wz-footer').innerHTML = '&lt;footer&gt; Direitos &amp; Contatos';
+    } else {
+        document.getElementById('wz-header').innerHTML = '&lt;div class="topo"&gt; + &lt;div class="menu"&gt;';
+        document.getElementById('wz-main').innerHTML = '&lt;div class="conteudo"&gt;<br><span class="text-danger" style="font-size:0.7rem;">&lt;div class="bloco"&gt; (Sem significado!)</span>';
+        document.getElementById('wz-aside').innerHTML = '&lt;div class="lado"&gt;';
+        document.getElementById('wz-footer').innerHTML = '&lt;div class="rodape"&gt;';
+    }
+    inspecionarZona(zonaAtual);
+}
+function inspecionarZona(z) {
+    zonaAtual = z;
+    ['header', 'main', 'aside', 'footer'].forEach(function(k) {
+        document.getElementById('wz-' + k).classList.toggle('active', k === z);
+    });
+    var semInfo = {
+        header: ['ROLE: banner / navigation', '<header> e <nav>', 'Agrupa a marca do site e os links principais de navegação.', '<header>\n  <h1>Portal Tech</h1>\n  <nav><a href="#aulas">Aulas</a></nav>\n</header>'],
+        main:   ['ROLE: main', '<main>, <section> e <article>', 'Área principal e única do documento. Dentro dela, <section> agrupa temas e <article> isola matérias independentes.', '<main>\n  <article>\n    <h2>Notícia em Destaque</h2>\n    <p>Texto completo...</p>\n  </article>\n</main>'],
+        aside:  ['ROLE: complementary', '<aside>', 'Conteúdo complementar relacionado à página: links úteis, curiosidades ou barra lateral de tópicos.', '<aside>\n  <h3>Leitura Relacionada</h3>\n  <ul><li>Guia HTTP</li></ul>\n</aside>'],
+        footer: ['ROLE: contentinfo', '<footer>', 'Informações finais de autoria, ano, escola, mapa do site ou contatos.', '<footer>\n  <p>© 2026 Prof. Flávio — Front-End</p>\n</footer>']
+    };
+    if (modoWire === 'div') {
+        document.getElementById('wzRole').textContent = 'ROLE: generic (Sem Landmark!)';
+        document.getElementById('wzTitle').textContent = 'Sopa de <div> (Evite para estrutura)';
+        document.getElementById('wzDesc').textContent = 'Para navegadores e leitores de tela, <div> não tem significado nenhum. Use <div> apenas como contêiner visual quando nenhuma tag semântica se aplicar.';
+        document.getElementById('wzSnippet').textContent = '<div class="topo">\n  <div class="menu">...</div>\n</div>\n<!-- Difícil de manter e inacessível! -->';
+    } else {
+        document.getElementById('wzRole').textContent = semInfo[z][0];
+        document.getElementById('wzTitle').textContent = semInfo[z][1];
+        document.getElementById('wzDesc').textContent = semInfo[z][2];
+        document.getElementById('wzSnippet').textContent = semInfo[z][3];
+    }
+}
+
+// ===== FASE 04: LISTAS & LINKS =====
+function simularLista(tipo) {
+    var c = document.getElementById('listCodeBox');
+    var p = document.getElementById('listPreviewBox');
+    var dados = {
+        ul: {
+            code: '<nav aria-label="Principal">\n  <ul>\n    <li><a href="index.html">Início</a></li>\n    <li><a href="sobre.html">Sobre</a></li>\n    <li><a href="contato.html">Contato</a></li>\n  </ul>\n</nav>',
+            prev: '<div class="fw-bold text-primary mb-1">Lista Não Ordenada (&lt;ul&gt;)</div><ul class="mb-0"><li><a href="#" onclick="return false;">Início</a></li><li><a href="#" onclick="return false;">Sobre</a></li><li><a href="#" onclick="return false;">Contato</a></li></ul>'
+        },
+        ol: {
+            code: '<ol>\n  <li>Abrir o VS Code</li>\n  <li>Criar o arquivo index.html</li>\n  <li>Testar no navegador</li>\n</ol>',
+            prev: '<div class="fw-bold text-primary mb-1">Passos em Ordem (&lt;ol&gt;)</div><ol class="mb-0"><li>Abrir o VS Code</li><li>Criar o arquivo index.html</li><li>Testar no navegador</li></ol>'
+        },
+        dl: {
+            code: '<dl>\n  <dt>HTML</dt>\n  <dd>Linguagem de marcação estrutural.</dd>\n  <dt>CSS</dt>\n  <dd>Linguagem de estilização visual.</dd>\n</dl>',
+            prev: '<div class="fw-bold text-primary mb-1">Glossário (&lt;dl&gt; / &lt;dt&gt; / &lt;dd&gt;)</div><dl class="mb-0"><dt>HTML</dt><dd class="mb-1 text-secondary">Linguagem de marcação estrutural.</dd><dt>CSS</dt><dd class="mb-0 text-secondary">Linguagem de estilização visual.</dd></dl>'
+        },
+        link: {
+            code: '<a href="https://developer.mozilla.org"\n   target="_blank"\n   rel="noopener noreferrer">\n  Documentação MDN Web Docs\n</a>',
+            prev: '<div class="fw-bold text-primary mb-1">Link Externo Seguro</div><p class="mb-1">Ao usar <code>target="_blank"</code>, inclua <code>rel="noopener noreferrer"</code> para segurança e prefira textos claros (evite "clique aqui").</p>'
+        }
+    };
+    c.textContent = dados[tipo].code;
+    p.innerHTML = dados[tipo].prev;
+}
+
+// ===== FASE 05: MÍDIA & ALT =====
+function simularImgAlt(modo) {
+    var c = document.getElementById('altCodeSim');
+    var r = document.getElementById('altReaderSim');
+    if (modo === 'bom') {
+        c.textContent = '<figure>\n  <img src="drone-agro.jpg"\n       alt="Drone agrícola sobrevoando lavoura de soja no Paraná">\n  <figcaption>Agricultura de precisão em 2026.</figcaption>\n</figure>';
+        r.style.borderLeftColor = '#16a34a';
+        r.innerHTML = '<span class="badge bg-success font-monospace mb-2">LEITOR DE TELA / IMAGEM QUEBRADA</span>' +
+            '<div class="p-2 bg-light border mb-2 small"><i class="bi bi-image text-secondary me-1"></i> <em>Drone agrícola sobrevoando lavoura de soja no Paraná</em></div>' +
+            '<div class="small text-secondary"><strong>Legenda (&lt;figcaption&gt;):</strong> Agricultura de precisão em 2026.</div>';
+    } else if (modo === 'decor') {
+        c.textContent = '<img src="linha-decorativa.svg" alt="">\n<!-- alt vazio indica imagem puramente visual -->';
+        r.style.borderLeftColor = '#0284c7';
+        r.innerHTML = '<span class="badge bg-primary font-monospace mb-2">LEITOR DE TELA</span>' +
+            '<p class="small text-dark mb-0"><em>(Silêncio — imagem ignorada corretamente!)</em> O usuário não perde tempo ouvindo descrições de enfeites sem valor informativo.</p>';
+    } else {
+        c.textContent = '<img src="IMG_20261201_WA0042.jpg">\n<!-- PERIGO: atributo alt ausente! -->';
+        r.style.borderLeftColor = '#dc2626';
+        r.innerHTML = '<span class="badge bg-danger font-monospace mb-2">ERRO DE ACESSIBILIDADE</span>' +
+            '<p class="small text-danger mb-0">🔊 Leitor anuncia: <em>"Imagem: IMG underscore 20261201 underscore WA0042 ponto jpg"</em>. Se a foto não carregar, o usuário não faz ideia do que havia ali!</p>';
+    }
+}
+
+// ===== FASE 06: TABELAS =====
+function inspecionarTabela(parte) {
+    var mapa = {
+        caption: [1, '<caption>', 'Define o título semântico da tabela. Leitores de tela anunciam a legenda antes de entrar nas células.'],
+        thead:   [2, '<thead> e <th scope="col">', 'Agrupa o cabeçalho da tabela. O atributo scope="col" conecta cada título à sua coluna inteira.'],
+        tbody:   [3, '<tbody> e <td>', 'Contém o corpo principal de dados tabulares organizados em linhas (<tr>) e células (<td>).'],
+        tfoot:   [4, '<tfoot>', 'Marca a linha de rodapé/resumo da tabela (como totais, médias ou contagens finais).']
+    };
+    for (var i = 1; i <= 4; i++) document.getElementById('tbBtn' + i).classList.toggle('selected', i === mapa[parte][0]);
+    ['tbCap', 'tbHead', 'tbBody', 'tbFoot'].forEach(function(id) { document.getElementById(id).style.outline = ''; });
+    var elMap = { caption: 'tbCap', thead: 'tbHead', tbody: 'tbBody', tfoot: 'tbFoot' };
+    document.getElementById(elMap[parte]).style.outline = '2px solid #0284c7';
+    document.getElementById('tbTagBadge').textContent = mapa[parte][1];
+    document.getElementById('tbTagDesc').textContent = mapa[parte][2];
+}
+
+// ===== FASE 07: FORM DEMO =====
+function enviarFormDemo(e) {
+    e.preventDefault();
+    var nome = document.getElementById('demoNome').value;
+    var email = document.getElementById('demoEmail').value;
+    document.getElementById('demoFormMsg').textContent = '✓ Formulário validado nativamente! (' + nome + ' • ' + email + ')';
+}
+
+// ===== FASE 08: AUDITORIA A11Y =====
+var bugsCorrigidos = { 1: false, 2: false, 3: false, 4: false };
+function corrigirBugA11y(n) {
+    bugsCorrigidos[n] = !bugsCorrigidos[n];
+    var btn = document.getElementById('bugBtn' + n);
+    var tag = document.getElementById('bugTag' + n);
+    btn.classList.toggle('fixed', bugsCorrigidos[n]);
+    tag.textContent = bugsCorrigidos[n] ? 'Corrigido ✓' : 'Corrigir';
+    tag.className = bugsCorrigidos[n] ? 'badge bg-success font-monospace' : 'badge bg-danger font-monospace';
+
+    var count = 0;
+    for (var i = 1; i <= 4; i++) if (bugsCorrigidos[i]) count++;
+    var score = 40 + (count * 15);
+    var bar = document.getElementById('a11yScoreBar');
+    bar.style.width = score + '%';
+    bar.textContent = score + '%';
+    bar.style.background = score === 100 ? '#16a34a' : score >= 70 ? '#d97706' : '#dc2626';
+    document.getElementById('a11yScoreTxt').textContent = score + ' / 100' + (score === 100 ? ' — Excelente!' : '');
+}
+
+// ===== ATIVIDADES EM ABAS =====
+function ativarAbaAtividade(num) {
+    for (var i = 1; i <= 4; i++) {
+        document.getElementById('tabBtn' + i).classList.toggle('active', i === num);
+        document.getElementById('tabPanel' + i).classList.toggle('active', i === num);
+    }
+}
+function testarLandmark(n) {
+    for (var i = 1; i <= 4; i++) document.getElementById('lmChip' + i).classList.toggle('selected', i === n);
+    var snips = {
+        1: '<!-- Use <nav> com lista <ul> para menus -->\n<nav aria-label="Menu Principal">\n  <ul>\n    <li><a href="#inicio">Início</a></li>\n    <li><a href="#projetos">Projetos</a></li>\n  </ul>\n</nav>',
+        2: '<!-- Use <article> para conteúdo independente -->\n<article>\n  <h2>Feira de Robótica 2026</h2>\n  <p>Estudantes apresentam protótipos...</p>\n</article>',
+        3: '<!-- Use <aside> para conteúdo complementar -->\n<aside>\n  <h3>Dicas Rápidas</h3>\n  <p>Valide seu HTML no W3C Validator.</p>\n</aside>',
+        4: '<!-- Use <footer> para autoria e contatos -->\n<footer>\n  <p>Desenvolvido na Trilha Front-End • 2026</p>\n</footer>'
+    };
+    document.getElementById('lmCodeOut').textContent = snips[n];
+}
+function testarAltCaso(n) {
+    for (var i = 1; i <= 3; i++) document.getElementById('altChip' + i).classList.toggle('selected', i === n);
+    var textos = {
+        1: '<strong>Foto de Notícia:</strong> Escreva um <code>alt</code> conciso descrevendo a cena real (ex: <code>alt="Aluna testando circuito Arduino na bancada"</code>), sem começar com "Foto de...".',
+        2: '<strong>Ícone Decorativo:</strong> Se o texto ao lado já explica a ação (ex: ícone de casa + palavra "Início"), use <code>alt=""</code> para evitar repetição desnecessária no leitor de tela.',
+        3: '<strong>Gráfico de Dados:</strong> Resuma a principal conclusão no <code>alt</code> (ex: <code>alt="Gráfico mostra crescimento de 40% no uso de energia solar"</code>) e ofereça os números em uma tabela ou legenda.'
+    };
+    document.getElementById('altCasoBox').innerHTML = textos[n];
+}
+function atualizarGeradorForm() {
+    var tipo = document.getElementById('formTipoSel').value;
+    var req = document.getElementById('formReqSel').value === 'yes' ? ' required' : '';
+    var labels = { email: 'E-mail do Estudante', date: 'Data de Nascimento', tel: 'WhatsApp / Telefone', password: 'Criar Senha' };
+    var notas = {
+        email: '<!-- Valida formato "@" e exibe teclado com @ no celular -->',
+        date:  '<!-- Abre o seletor nativo de calendário do dispositivo -->',
+        tel:   '<!-- Abre o teclado numérico no smartphone -->',
+        password: '<!-- Mascara os caracteres digitados com segurança -->'
+    };
+    document.getElementById('formGenOut').textContent =
+        notas[tipo] + '\n<label for="campo_' + tipo + '">' + labels[tipo] + '</label>\n' +
+        '<input id="campo_' + tipo + '" name="' + tipo + '" type="' + tipo + '"' + req + '>';
+}
+
+function toggleSecao(id, btn) {
+    var corpo = document.getElementById(id);
+    var aberto = corpo.style.display === 'block';
+    corpo.style.display = aberto ? 'none' : 'block';
+    btn.classList.toggle('aberto', !aberto);
+}
+
+function verificarQuiz() {
+    var questoes = document.querySelectorAll('#secao-quiz .quiz-q');
+    var acertos = 0;
+    questoes.forEach(function(q) {
+        var idx = q.dataset.index;
+        var sel = q.querySelector('input[name="q' + idx + '"]:checked');
+        if (!sel) return;
+        var correto = sel.dataset.correct === 'true';
+        if (correto) acertos++;
+        q.querySelectorAll('.quiz-opcao').forEach(function(op) {
+            var inp = op.querySelector('input');
+            inp.disabled = true;
+            if (inp.dataset.correct === 'true') op.classList.add('correta');
+            else if (inp.checked) op.classList.add('errada');
+        });
+        q.querySelector('.quiz-explicacao').style.display = 'block';
+        q.classList.add(correto ? 'acertou' : 'errou');
+    });
+    var pct = Math.round((acertos / questoes.length) * 100);
+    var div = document.getElementById('quiz-resultado-geral');
+    div.style.display = 'block';
+    div.className = 'quiz-resultado ' + (pct >= 70 ? 'bom' : pct >= 40 ? 'medio' : 'ruim');
+    div.innerHTML = 'Você acertou <strong>' + acertos + ' de ' + questoes.length + '</strong> (' + pct + '%)!';
+}
+
+// Inicialização dos laboratórios
+simularHeadings('good');
+inspecionarZona('header');
+simularLista('ul');
+simularImgAlt('bom');
+testarLandmark(1);
+testarAltCaso(1);
+atualizarGeradorForm();
+</script>
+</body>
+</html>

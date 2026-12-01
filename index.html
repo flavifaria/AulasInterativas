@@ -3,174 +3,498 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal de Aulas — Educação Digital e Programação</title>
+    <title>Portal de Aulas — Educação Digital e Desenvolvimento Front-End</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
-        h1, h2, h3, .navbar-brand { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .site-navbar { background-color: #0f172a; height: 64px; }
-        .brand-dot { color: #6366f1; }
-        .hero-banner {
-            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-            color: #fff; padding: 3rem 0; margin-bottom: 2.5rem;
-            border-bottom: 1px solid rgba(99,102,241,0.3);
+        :root {
+            --accent: #0284c7;
+            --accent-deep: #0369a1;
+            --accent-tint: rgba(2, 132, 199, 0.08);
+            --ink: #0f172a;
+            --ink-muted: #475569;
+            --glass-bg: rgba(255, 255, 255, 0.72);
+            --glass-strong: rgba(255, 255, 255, 0.88);
+            --glass-subtle: rgba(255, 255, 255, 0.52);
+            --glass-border: rgba(15, 23, 42, 0.14);
+            --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 1px 0 0 rgba(255, 255, 255, 0.7);
+            --glass-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
         }
+
+        /* Cantos retos absolutos em toda a interface */
+        *, *::before, *::after {
+            border-radius: 0 !important;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+            background-color: #eef4f9;
+            background-image:
+                radial-gradient(at 12% 8%, rgba(56, 189, 248, 0.22) 0px, transparent 48%),
+                radial-gradient(at 88% 14%, rgba(14, 165, 233, 0.16) 0px, transparent 45%),
+                radial-gradient(at 75% 85%, rgba(186, 230, 253, 0.35) 0px, transparent 52%),
+                linear-gradient(180deg, #f4f8fc 0%, #e6eff7 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, .navbar-brand { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        /* Barra Superior Liquid Glass Claro */
+        .site-navbar {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: var(--glass-highlight), 0 2px 12px rgba(15, 23, 42, 0.04);
+            min-height: 64px;
+        }
+        .site-navbar .navbar-brand { color: var(--ink); letter-spacing: -0.02em; }
+        .brand-dot { color: var(--accent); }
+
+        /* Botões Padrão Liquid Glass */
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            color: var(--ink); font-weight: 600; font-size: 0.84rem;
+            padding: 0.45rem 0.9rem; cursor: pointer; transition: all 0.15s ease;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.96);
+            border-color: var(--accent);
+            color: var(--accent-deep);
+        }
+        .glass-btn-primary {
+            background: var(--accent);
+            border: 1px solid var(--accent-deep);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            color: #fff; font-weight: 700;
+        }
+        .glass-btn-primary:hover:not(:disabled) {
+            background: var(--accent-deep);
+            color: #fff;
+        }
+
+        .portal-shell { padding: 2.25rem 0 4rem; }
+
+        /* Painel Hero Liquid Glass */
+        .portal-hero {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(175%);
+            -webkit-backdrop-filter: blur(20px) saturate(175%);
+            border: 1px solid var(--glass-border);
+            border-left: 5px solid var(--accent);
+            box-shadow: var(--glass-highlight), var(--glass-shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        .study-kicker {
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            background: rgba(2, 132, 199, 0.1);
+            border: 1px solid rgba(2, 132, 199, 0.3);
+            color: var(--accent-deep); font-weight: 700; font-size: 0.74rem;
+            padding: 0.32rem 0.75rem; margin-bottom: 0.9rem;
+            text-transform: uppercase; letter-spacing: 0.06em;
+            font-family: 'Roboto Mono', monospace;
+        }
+        .portal-hero h1 {
+            font-weight: 800; font-size: 2rem; color: var(--ink);
+            letter-spacing: -0.025em; margin-bottom: 0.65rem;
+        }
+        .study-meta-list {
+            display: flex; flex-wrap: wrap; gap: 1.25rem; font-size: 0.84rem;
+            color: var(--ink-muted); padding-top: 1rem; margin-top: 1.25rem;
+            border-top: 1px solid rgba(15, 23, 42, 0.1);
+        }
+        .study-meta-list span { display: flex; align-items: center; gap: 0.4rem; font-weight: 500; }
+
+        /* Cabeçalho de Divisão / Trilha */
+        .division-section {
+            scroll-margin-top: 84px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(175%);
+            -webkit-backdrop-filter: blur(20px) saturate(175%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-highlight), var(--glass-shadow);
+            padding: 1.75rem;
+            margin-bottom: 2rem;
+        }
+        .division-header {
+            display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+            gap: 1rem; padding-bottom: 1.1rem; margin-bottom: 1.25rem;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+        }
+        .division-tag {
+            font-family: 'Roboto Mono', monospace; font-size: 0.72rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-deep);
+            margin-bottom: 0.25rem;
+        }
+        .division-title { font-size: 1.35rem; font-weight: 800; color: var(--ink); margin: 0; letter-spacing: -0.015em; }
+        .division-count {
+            font-family: 'Roboto Mono', monospace; font-size: 0.76rem; font-weight: 700;
+            padding: 0.35rem 0.75rem;
+            background: rgba(2, 132, 199, 0.1);
+            border: 1px solid rgba(2, 132, 199, 0.3);
+            color: var(--accent-deep);
+        }
+
+        /* Cartões de Unidade Liquid Glass */
         .unit-card {
-            display: flex; align-items: center; gap: 1.25rem;
-            background: #fff; border: 1px solid #e2e8f0; border-left: 5px solid #4f46e5;
-            border-radius: 0.75rem; padding: 1.15rem 1.5rem;
-            margin-bottom: 1rem; text-decoration: none; color: inherit;
-            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            display: flex; align-items: center; gap: 1.15rem;
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-left: 4px solid var(--accent);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            padding: 1.05rem 1.35rem;
+            margin-bottom: 0.8rem; text-decoration: none; color: var(--ink);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
         }
+        .unit-card:last-child { margin-bottom: 0; }
         .unit-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.15);
-            border-color: #6366f1; color: inherit;
+            background: rgba(255, 255, 255, 0.96);
+            border-color: var(--accent);
+            box-shadow: inset 0 1px 0 #fff, 0 10px 22px rgba(2, 132, 199, 0.14);
+            color: var(--ink);
         }
+        .unit-card.featured {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(224, 242, 254, 0.78) 100%);
+            border-color: rgba(2, 132, 199, 0.4);
+            border-left: 5px solid var(--accent);
+        }
+        .unit-card.disabled {
+            background: rgba(241, 245, 249, 0.62);
+            border-left-color: #94a3b8;
+            color: #64748b;
+            cursor: default;
+            pointer-events: none;
+        }
+        .unit-card.disabled .unit-title { color: #64748b; font-weight: 600; }
+        .unit-card.disabled .unit-icon {
+            background: rgba(148, 163, 184, 0.14);
+            border-color: rgba(148, 163, 184, 0.35);
+            color: #64748b;
+        }
+
         .unit-icon {
-            width: 52px; height: 52px; border-radius: 50%;
+            width: 48px; height: 48px;
+            background: rgba(2, 132, 199, 0.1);
+            border: 1px solid rgba(2, 132, 199, 0.3);
+            color: var(--accent-deep);
             display: flex; align-items: center; justify-content: center;
-            font-size: 1.5rem; flex-shrink: 0;
+            font-size: 1.35rem; flex-shrink: 0;
+        }
+        .unit-icon.accent-green {
+            background: rgba(22, 163, 74, 0.1);
+            border-color: rgba(22, 163, 74, 0.35);
+            color: #15803d;
         }
         .unit-eyebrow {
-            font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
-            letter-spacing: 0.06em; color: #64748b; margin-bottom: 0.15rem;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.06em; color: var(--accent-deep); margin-bottom: 0.18rem;
         }
-        .unit-title { font-size: 1.05rem; font-weight: 700; color: #0f172a; margin: 0; }
+        .unit-card.disabled .unit-eyebrow { color: #64748b; }
+        .unit-title { font-size: 1.02rem; font-weight: 700; color: var(--ink); margin: 0; }
+        .unit-desc { font-size: 0.83rem; color: var(--ink-muted); margin-top: 0.2rem; }
         .unit-badge {
-            margin-left: auto; font-size: 0.78rem; font-weight: 600;
-            padding: 0.35rem 0.75rem; border-radius: 2rem;
-            background: #eef2ff; color: #4f46e5; white-space: nowrap;
+            margin-left: auto; font-family: 'Roboto Mono', monospace;
+            font-size: 0.74rem; font-weight: 700;
+            padding: 0.4rem 0.8rem;
+            background: var(--accent); border: 1px solid var(--accent-deep);
+            color: #fff; white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 0.35rem;
+        }
+        .unit-card:hover .unit-badge { background: var(--accent-deep); }
+        .unit-badge.soon {
+            background: rgba(226, 232, 240, 0.85);
+            border: 1px solid rgba(100, 116, 139, 0.35);
+            color: #475569;
+        }
+
+        /* Barra Lateral */
+        .study-sidecard {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(175%);
+            -webkit-backdrop-filter: blur(20px) saturate(175%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-highlight), var(--glass-shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .side-list-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+            padding: 0.65rem 0.85rem;
+            border: 1px solid rgba(15, 23, 42, 0.1);
+            margin-bottom: 0.45rem; text-decoration: none; font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.72); color: var(--ink); font-weight: 600;
+            transition: all 0.15s ease;
+        }
+        .side-list-item:hover {
+            background: #fff; border-color: var(--accent); color: var(--accent-deep);
+        }
+        .side-stat-box {
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            border-left: 3px solid var(--accent);
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.65rem;
+        }
+
+        @media (max-width: 576px) {
+            .unit-card { flex-wrap: wrap; }
+            .unit-badge { margin-left: 0; }
         }
     </style>
 </head>
 <body>
 
-<nav class="navbar navbar-dark site-navbar sticky-top">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="index.html">Prof. Flávio<span class="brand-dot">.</span></a>
-        <span class="navbar-text small text-light opacity-75">Portal Interativo de Aulas — Computação & Programação</span>
+<nav class="navbar site-navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-2">
+        <a class="navbar-brand fw-bold mb-0" href="index.html">Prof. Flávio<span class="brand-dot">.</span></a>
+        <div class="d-flex align-items-center gap-2">
+            <a href="#trilha-frontend" class="glass-btn"><i class="bi bi-globe2"></i> <span class="d-none d-sm-inline">Front-End</span></a>
+            <a href="#trilha-educacao-digital" class="glass-btn glass-btn-primary"><i class="bi bi-cpu"></i> <span class="d-none d-sm-inline">Educação Digital</span></a>
+        </div>
     </div>
 </nav>
 
-<header class="hero-banner">
-    <div class="container">
-        <span class="badge bg-primary bg-opacity-25 text-info border border-info-subtle mb-2 px-3 py-1">Trilha Completa — Ensino Público PR</span>
-        <h1 class="fw-extrabold mb-2">Conteúdo do Estudante — Aulas Interativas</h1>
-        <p class="text-light opacity-75 mb-0" style="max-width: 720px;">
-            Selecione uma unidade abaixo para acessar o resumo teórico, os slides gamificados em tela cheia com simuladores práticos, listas de exercícios e quizzes de validação.
+<main class="container portal-shell">
+    <!-- HERO DO PORTAL -->
+    <header class="portal-hero">
+        <span class="study-kicker"><i class="bi bi-grid-1x2-fill"></i> Portal Interativo de Aulas • Ensino Público PR</span>
+        <h1>Conteúdo do Estudante — Computação, Programação &amp; Front-End</h1>
+        <p class="text-secondary mb-0" style="max-width: 780px;">
+            Selecione uma divisão e abra a aula desejada para acessar o resumo teórico, os laboratórios interativos em tela cheia com simuladores visuais, atividades práticas e quizzes de validação.
         </p>
-    </div>
-</header>
 
-<main class="container pb-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-
-            <a href="aula-01.html" class="unit-card">
-                <div class="unit-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-pc-display"></i></div>
-                <div>
-                    <div class="unit-eyebrow">Unidade 01</div>
-                    <h2 class="unit-title">Introdução à computação: tecnologias na sociedade do futuro</h2>
-                </div>
-                <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right ms-1"></i></span>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a href="#trilha-frontend" class="glass-btn glass-btn-primary">
+                <i class="bi bi-layers-fill"></i> Ir para Desenvolvimento Front-End
             </a>
-
-            <a href="aula-02.html" class="unit-card">
-                <div class="unit-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-palette2"></i></div>
-                <div>
-                    <div class="unit-eyebrow">Unidade 02</div>
-                    <h2 class="unit-title">Lógica de programação: criando arte interativa com P5.js</h2>
-                </div>
-                <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right ms-1"></i></span>
+            <a href="#trilha-educacao-digital" class="glass-btn">
+                <i class="bi bi-pc-display"></i> Ir para Educação Digital
             </a>
+        </div>
 
-            <a href="aula-03.html" class="unit-card">
-                <div class="unit-icon bg-info bg-opacity-10 text-info"><i class="bi bi-flag-fill"></i></div>
-                <div>
-                    <div class="unit-eyebrow">Unidade 03</div>
-                    <h2 class="unit-title">Listas, funções e repetição: criando um jogo de corrida</h2>
-                </div>
-                <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right ms-1"></i></span>
-            </a>
+        <div class="study-meta-list">
+            <span><i class="bi bi-diagram-3 text-primary"></i> 2 Divisões Conectadas</span>
+            <span><i class="bi bi-window-desktop text-primary"></i> 8 Aulas Interativas Disponíveis</span>
+            <span><i class="bi bi-sliders text-primary"></i> Simuladores Práticos em Tela Cheia</span>
+            <span><i class="bi bi-check2-square text-primary"></i> Quizzes com Feedback Imediato</span>
+        </div>
+    </header>
 
-            <a href="aula-04.html" class="unit-card" style="border-left-color: #16a34a;">
-                <div class="unit-icon bg-success bg-opacity-10 text-success"><i class="bi bi-rocket-takeoff-fill"></i></div>
-                <div>
-                    <div class="unit-eyebrow">Unidade 04 • Projeto Especial</div>
-                    <h2 class="unit-title">Agrinho 2026 - Categoria Desenvolvimento Front-End</h2>
-                </div>
-                <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right ms-1"></i></span>
-            </a>
+    <div class="row g-4">
+        <div class="col-lg-8">
 
-            <a href="aula-05.html" class="unit-card">
-                <div class="unit-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-filetype-html"></i></div>
-                <div>
-                    <div class="unit-eyebrow">Unidade 05</div>
-                    <h2 class="unit-title">Página web: do zero à primeira interação</h2>
+            <!-- =========================================================
+                 DIVISÃO 1: DESENVOLVIMENTO FRONT-END
+                 ========================================================= -->
+            <section class="division-section" id="trilha-frontend">
+                <div class="division-header">
+                    <div>
+                        <div class="division-tag"><i class="bi bi-layers-fill me-1"></i> Componente • FrontEnd/</div>
+                        <h2 class="division-title">Divisão Desenvolvimento Front-End</h2>
+                    </div>
+                    <span class="division-count">3 / 3 Aulas Disponíveis</span>
                 </div>
-                <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right ms-1"></i></span>
-            </a>
 
-            <a href="aula-06.html" class="unit-card">
-                <div class="unit-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-window-sidebar"></i></div>
-                <div>
-                    <div class="unit-eyebrow">Unidade 06</div>
-                    <h2 class="unit-title">Página web: aprimorando interfaces digitais</h2>
-                </div>
-                <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right ms-1"></i></span>
-            </a>
+                <a href="FrontEnd/frontend-aula-01.html" class="unit-card featured">
+                    <div class="unit-icon"><i class="bi bi-globe2"></i></div>
+                    <div>
+                        <div class="unit-eyebrow">Front-End • Aula 01 (Completa)</div>
+                        <h3 class="unit-title">Como a Internet Funciona: A Web e o Protocolo HTTP</h3>
+                        <div class="unit-desc">10 laboratórios interativos: DNS, URLs, Stateless, Pedido/Resposta HTTP, Métodos, Status, MIME, Negociação e Cache.</div>
+                    </div>
+                    <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right"></i></span>
+                </a>
 
-            <a href="aula-07.html" class="unit-card">
-                <div class="unit-icon bg-purple bg-opacity-10 text-primary"><i class="bi bi-cpu-fill"></i></div>
-                <div>
-                    <div class="unit-eyebrow">Unidade 07</div>
-                    <h2 class="unit-title">Inteligência Artificial: mapeando ideias e prototipando soluções</h2>
-                </div>
-                <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right ms-1"></i></span>
-            </a>
+                <a href="FrontEnd/frontend-aula-02.html" class="unit-card">
+                    <div class="unit-icon"><i class="bi bi-filetype-html"></i></div>
+                    <div>
+                        <div class="unit-eyebrow">Front-End • Aula 02 (Completa)</div>
+                        <h3 class="unit-title">Estrutura HTML5 Semântica</h3>
+                        <div class="unit-desc">8 laboratórios interativos: anatomia do documento, headings, landmarks, listas, mídia acessível (alt), tabelas, formulários e auditoria A11y.</div>
+                    </div>
+                    <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right"></i></span>
+                </a>
 
-            <a href="aula-08.html" class="unit-card">
-                <div class="unit-icon bg-success bg-opacity-10 text-success"><i class="bi bi-table"></i></div>
-                <div>
-                    <div class="unit-eyebrow">Unidade 08</div>
-                    <h2 class="unit-title">Modelo Computacional: Simulação com planilhas</h2>
-                </div>
-                <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right ms-1"></i></span>
-            </a>
+                <a href="FrontEnd/frontend-aula-03.html" class="unit-card">
+                    <div class="unit-icon"><i class="bi bi-filetype-css"></i></div>
+                    <div>
+                        <div class="unit-eyebrow">Front-End • Aula 03 (Completa)</div>
+                        <h3 class="unit-title">Estilização com CSS3 &amp; Flexbox</h3>
+                        <div class="unit-desc">8 laboratórios interativos: especificidade, Box Model (border-box), variáveis CSS, display, playground de Flexbox e responsividade (@media).</div>
+                    </div>
+                    <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </section>
 
-            <a href="aula-09.html" class="unit-card">
-                <div class="unit-icon bg-warning bg-opacity-10 text-dark"><i class="bi bi-terminal-fill"></i></div>
-                <div>
-                    <div class="unit-eyebrow">Unidade 09</div>
-                    <h2 class="unit-title">Introdução a python - desafios de programação</h2>
+            <!-- =========================================================
+                 DIVISÃO 2: EDUCAÇÃO DIGITAL
+                 ========================================================= -->
+            <section class="division-section" id="trilha-educacao-digital">
+                <div class="division-header">
+                    <div>
+                        <div class="division-tag"><i class="bi bi-cpu-fill me-1"></i> Componente • EducacaoDigital/</div>
+                        <h2 class="division-title">Divisão Educação Digital &amp; Programação</h2>
+                    </div>
+                    <span class="division-count">5 / 11 Unidades Disponíveis</span>
                 </div>
-                <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right ms-1"></i></span>
-            </a>
 
-            <a href="aula-10.html" class="unit-card">
-                <div class="unit-icon bg-info bg-opacity-10 text-primary"><i class="bi bi-bar-chart-line-fill"></i></div>
-                <div>
-                    <div class="unit-eyebrow">Unidade 10</div>
-                    <h2 class="unit-title">Ciência de dados: construindo uma análise de dados com Python</h2>
-                </div>
-                <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right ms-1"></i></span>
-            </a>
+                <a href="EducacaoDigital/aula-01.html" class="unit-card">
+                    <div class="unit-icon"><i class="bi bi-pc-display"></i></div>
+                    <div>
+                        <div class="unit-eyebrow">Unidade 01</div>
+                        <h3 class="unit-title">Introdução à computação: tecnologias na sociedade do futuro</h3>
+                        <div class="unit-desc">Hardware, software, ciclo IPO, simulador de bits (binário) e Pensamento Computacional.</div>
+                    </div>
+                    <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right"></i></span>
+                </a>
 
-            <a href="aula-11.html" class="unit-card">
-                <div class="unit-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-compass-fill"></i></div>
-                <div>
-                    <div class="unit-eyebrow">Unidade 11</div>
-                    <h2 class="unit-title">Algoritmos: criando uma aventura com HTML, CSS e JavaScript</h2>
+                <a href="EducacaoDigital/aula-02.html" class="unit-card">
+                    <div class="unit-icon"><i class="bi bi-palette2"></i></div>
+                    <div>
+                        <div class="unit-eyebrow">Unidade 02</div>
+                        <h3 class="unit-title">Lógica de programação: criando arte interativa com P5.js</h3>
+                        <div class="unit-desc">Funções setup() e draw(), plano cartesiano (x, y), misturador RGB e rastreamento do mouse.</div>
+                    </div>
+                    <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right"></i></span>
+                </a>
+
+                <a href="EducacaoDigital/aula-03.html" class="unit-card">
+                    <div class="unit-icon"><i class="bi bi-flag-fill"></i></div>
+                    <div>
+                        <div class="unit-eyebrow">Unidade 03</div>
+                        <h3 class="unit-title">Listas, funções e repetição: criando um jogo de corrida</h3>
+                        <div class="unit-desc">Modularização com funções, inspetor de arrays, laço for e pista de corrida ao vivo.</div>
+                    </div>
+                    <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right"></i></span>
+                </a>
+
+                <a href="EducacaoDigital/aula-04.html" class="unit-card" style="border-left-color: #16a34a;">
+                    <div class="unit-icon accent-green"><i class="bi bi-rocket-takeoff-fill"></i></div>
+                    <div>
+                        <div class="unit-eyebrow" style="color: #15803d;">Unidade 04 • Projeto Especial</div>
+                        <h3 class="unit-title">Agrinho 2026 - Categoria Desenvolvimento Front-End</h3>
+                        <div class="unit-desc">HTML5 semântico, CSS puro responsivo, acessibilidade e auditoria técnica do projeto.</div>
+                    </div>
+                    <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right"></i></span>
+                </a>
+
+                <a href="EducacaoDigital/aula-05.html" class="unit-card">
+                    <div class="unit-icon"><i class="bi bi-filetype-html"></i></div>
+                    <div>
+                        <div class="unit-eyebrow">Unidade 05</div>
+                        <h3 class="unit-title">Página web: do zero à primeira interação</h3>
+                        <div class="unit-desc">HTML, CSS e JavaScript integrados, manipulação do DOM ao vivo e eventos de clique.</div>
+                    </div>
+                    <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right"></i></span>
+                </a>
+
+                <div class="unit-card disabled" aria-disabled="true">
+                    <div class="unit-icon"><i class="bi bi-window-sidebar"></i></div>
+                    <div>
+                        <div class="unit-eyebrow">Unidade 06</div>
+                        <h3 class="unit-title">Página web: aprimorando interfaces digitais</h3>
+                    </div>
+                    <span class="unit-badge soon">Em breve</span>
                 </div>
-                <span class="unit-badge">Abrir Aula <i class="bi bi-arrow-right ms-1"></i></span>
-            </a>
+
+                <div class="unit-card disabled" aria-disabled="true">
+                    <div class="unit-icon"><i class="bi bi-cpu-fill"></i></div>
+                    <div>
+                        <div class="unit-eyebrow">Unidade 07</div>
+                        <h3 class="unit-title">Inteligência Artificial: mapeando ideias e prototipando soluções</h3>
+                    </div>
+                    <span class="unit-badge soon">Em breve</span>
+                </div>
+
+                <div class="unit-card disabled" aria-disabled="true">
+                    <div class="unit-icon"><i class="bi bi-table"></i></div>
+                    <div>
+                        <div class="unit-eyebrow">Unidade 08</div>
+                        <h3 class="unit-title">Modelo Computacional: Simulação com planilhas</h3>
+                    </div>
+                    <span class="unit-badge soon">Em breve</span>
+                </div>
+
+                <div class="unit-card disabled" aria-disabled="true">
+                    <div class="unit-icon"><i class="bi bi-terminal-fill"></i></div>
+                    <div>
+                        <div class="unit-eyebrow">Unidade 09</div>
+                        <h3 class="unit-title">Introdução a Python — desafios de programação</h3>
+                    </div>
+                    <span class="unit-badge soon">Em breve</span>
+                </div>
+
+                <div class="unit-card disabled" aria-disabled="true">
+                    <div class="unit-icon"><i class="bi bi-bar-chart-line-fill"></i></div>
+                    <div>
+                        <div class="unit-eyebrow">Unidade 10</div>
+                        <h3 class="unit-title">Ciência de dados: construindo uma análise de dados com Python</h3>
+                    </div>
+                    <span class="unit-badge soon">Em breve</span>
+                </div>
+
+                <div class="unit-card disabled" aria-disabled="true">
+                    <div class="unit-icon"><i class="bi bi-compass-fill"></i></div>
+                    <div>
+                        <div class="unit-eyebrow">Unidade 11</div>
+                        <h3 class="unit-title">Algoritmos: criando uma aventura com HTML, CSS e JavaScript</h3>
+                    </div>
+                    <span class="unit-badge soon">Em breve</span>
+                </div>
+            </section>
 
         </div>
+
+        <!-- BARRA LATERAL -->
+        <aside class="col-lg-4">
+            <section class="study-sidecard">
+                <h3 class="h6 fw-bold mb-1 text-primary"><i class="bi bi-compass me-1"></i> Acesso Rápido às Divisões</h3>
+                <p class="small text-secondary mb-3">Navegue diretamente pelas trilhas ativas do portal.</p>
+
+                <a href="#trilha-frontend" class="side-list-item">
+                    <span><i class="bi bi-globe2 text-primary me-1"></i> Desenvolvimento Front-End</span>
+                    <span class="font-monospace small text-primary">01–03</span>
+                </a>
+                <a href="#trilha-educacao-digital" class="side-list-item">
+                    <span><i class="bi bi-cpu text-primary me-1"></i> Educação Digital</span>
+                    <span class="font-monospace small text-primary">01–05</span>
+                </a>
+            </section>
+
+            <section class="study-sidecard">
+                <h3 class="h6 fw-bold mb-2"><i class="bi bi-signpost-split text-primary me-1"></i> Conexão Entre Trilhas</h3>
+                <p class="small text-secondary mb-3">
+                    As aulas de <strong>Front-End</strong> e <strong>Educação Digital</strong> se complementam:
+                </p>
+                <div class="side-stat-box">
+                    <div class="font-monospace small fw-bold text-primary mb-1">1. Fundamentos da Web</div>
+                    <p class="small text-secondary mb-2">Entenda DNS, URLs, HTTP, MIME e Cache antes de publicar seu site.</p>
+                    <a href="FrontEnd/frontend-aula-01.html" class="glass-btn glass-btn-primary w-100 justify-content-center">
+                        Abrir Front-End 01 <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="side-stat-box mb-0">
+                    <div class="font-monospace small fw-bold text-primary mb-1">2. Prática HTML, CSS &amp; JS</div>
+                    <p class="small text-secondary mb-2">Construa sua primeira página interativa com DOM e eventos.</p>
+                    <a href="EducacaoDigital/aula-05.html" class="glass-btn w-100 justify-content-center">
+                        Abrir Unidade 05 <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </section>
+        </aside>
     </div>
 </main>
 
