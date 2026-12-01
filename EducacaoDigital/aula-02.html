@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidade 02 - Lógica de Programação: Criando Arte Interativa com P5.js</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css">
+
+    <style>
+        :root { --primary: #4f46e5; --primary-light: #eef2ff; --dark-bg: #0f172a; --card-border: #e2e8f0; }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        h1, h2, h3, h4, .navbar-brand { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .site-navbar { background-color: var(--dark-bg); height: 64px; }
+        .brand-dot { color: #6366f1; }
+        .breadcrumb-section { background: #fff; border-bottom: 1px solid var(--card-border); padding: 0.75rem 0; }
+        .study-shell { padding: 2rem 0 4rem; }
+        .study-hero-panel, .study-section-card, .study-sidecard {
+            background: #fff; border: 1px solid var(--card-border); border-radius: 1rem;
+            padding: 1.75rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+        .study-kicker {
+            display: inline-flex; align-items: center; gap: 0.4rem; background: var(--primary-light);
+            color: var(--primary); font-weight: 700; font-size: 0.8rem; padding: 0.3rem 0.75rem;
+            border-radius: 2rem; margin-bottom: 0.75rem; text-transform: uppercase;
+        }
+        .study-hero-panel h1 { font-weight: 800; font-size: 1.85rem; color: #0f172a; }
+        .study-summary {
+            background: #f8fafc; border-left: 4px solid var(--primary); border-radius: 0 0.75rem 0.75rem 0;
+            padding: 1.25rem; margin: 1.25rem 0; font-size: 0.93rem; line-height: 1.65;
+        }
+        .study-summary-label { font-weight: 700; text-transform: uppercase; font-size: 0.75rem; color: var(--primary); margin-bottom: 0.5rem; }
+        .study-meta-list { display: flex; flex-wrap: wrap; gap: 1.25rem; font-size: 0.85rem; color: #64748b; padding-top: 0.75rem; border-top: 1px solid #f1f5f9; }
+        .study-meta-list span { display: flex; align-items: center; gap: 0.4rem; }
+
+        /* Entrada Interativa */
+        .study-interactive-entry {
+            display: flex; align-items: center; gap: 1.25rem;
+            background: linear-gradient(135deg, #130f26 0%, #211a42 100%);
+            color: #fff; padding: 1.5rem; border-radius: 0.85rem; cursor: pointer;
+            border: 1px solid rgba(168, 85, 247, 0.4); transition: transform 0.2s, box-shadow 0.2s; margin-top: 1rem;
+        }
+        .study-interactive-entry:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -6px rgba(147, 51, 234, 0.4); }
+        .study-interactive-entry__icon {
+            width: 56px; height: 56px; border-radius: 0.85rem; background: linear-gradient(135deg, #a855f7, #7e22ce);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; color: #fff; flex-shrink: 0; box-shadow: 0 4px 12px rgba(168,85,247,0.4);
+        }
+        .study-interactive-entry__eyebrow { font-size: 0.72rem; text-transform: uppercase; color: #fbbf24; font-weight: 700; letter-spacing: 0.08em; font-family: 'Roboto Mono', monospace; }
+        .study-interactive-entry__title { font-size: 1.15rem; font-weight: 700; margin: 0.15rem 0; }
+        .study-interactive-entry__copy { font-size: 0.85rem; color: #cbd5e1; }
+
+        /* Acordeão e Quiz */
+        .sec-toggle-btn {
+            width:100%; display:flex; align-items:center; justify-content:space-between;
+            background:#f8fafc; border:1px solid #e2e8f0; border-radius:.75rem;
+            padding:.85rem 1.25rem; cursor:pointer; font-weight:700; font-size:1rem; color:#1e293b; margin-top: 1rem;
+        }
+        .sec-toggle-btn:hover { background:#f1f5f9; border-color:#c7d2fe; }
+        .sec-toggle-btn.aberto { border-radius:.75rem .75rem 0 0; background:#eef2ff; border-color:#c7d2fe; }
+        .sec-corpo { display:none; border:1px solid #c7d2fe; border-top:none; border-radius:0 0 .75rem .75rem; padding:1.25rem; background:#fff; }
+        .ex-item { border:1px solid #e2e8f0; border-radius:.75rem; overflow:hidden; margin-bottom: 0.75rem; background:#fff; }
+        .ex-header { display:flex; align-items:center; gap:.75rem; padding:.875rem 1.25rem; background:#f8fafc; }
+        .ex-num { width:26px; height:26px; border-radius:50%; background:#6366f1; color:#fff; font-size:.75rem; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+        .ex-tipo { font-size:.65rem; font-weight:700; padding:.2em .55em; border-radius:.3rem; text-transform:uppercase; }
+        .ex-tipo-teorico { background:#dbeafe; color:#1d4ed8; }
+        .ex-tipo-pratico { background:#dcfce7; color:#15803d; }
+        .ex-tipo-desafio { background:#fef3c7; color:#d97706; }
+        .ex-body { padding:.875rem 1.25rem; border-top:1px solid #f1f5f9; font-size:.9rem; line-height: 1.6; }
+        .quiz-q { border:1px solid #e2e8f0; border-radius:.75rem; padding:1.1rem 1.25rem; margin-bottom: 1rem; background:#fff; }
+        .quiz-q.acertou { border-color:#16a34a; background:#f0fdf4; }
+        .quiz-q.errou { border-color:#dc2626; background:#fef2f2; }
+        .quiz-pergunta { font-weight:600; margin-bottom:.75rem; display:flex; gap:.65rem; align-items:flex-start; }
+        .quiz-num { width:26px; height:26px; border-radius:50%; background:#6366f1; color:#fff; font-size:.75rem; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+        .quiz-opcao { display:flex; align-items:center; gap:.6rem; cursor:pointer; padding:.5rem .75rem; border-radius:.45rem; font-size:.88rem; border:1px solid #e2e8f0; background:#fff; margin-bottom: 0.4rem; }
+        .quiz-opcao.correta { background:#dcfce7; border-color:#16a34a; color:#15803d; font-weight:600; }
+        .quiz-opcao.errada { background:#fee2e2; border-color:#dc2626; color:#dc2626; }
+        .quiz-explicacao { display:none; margin-top:.65rem; padding:.65rem .875rem; background:#f0f9ff; border-left:3px solid #0284c7; font-size:.85rem; color:#0c4a6e; }
+        .quiz-submit { background:linear-gradient(135deg,#6366f1,#4f46e5); color:#fff; border:none; padding:.65rem 1.75rem; border-radius:.5rem; font-weight:600; cursor:pointer; }
+        .quiz-resultado { display:none; padding:.875rem; border-radius:.65rem; text-align:center; font-weight:700; margin-top:.75rem; }
+        .quiz-resultado.bom { background:#dcfce7; color:#15803d; border:1px solid #16a34a; }
+        .quiz-resultado.medio { background:#fef3c7; color:#d97706; border:1px solid #f59e0b; }
+        .quiz-resultado.ruim { background:#fee2e2; color:#dc2626; border:1px solid #ef4444; }
+        .study-nav-card {
+            display: block; background: #fff; border: 1px solid #e2e8f0; border-radius: 0.85rem;
+            padding: 1.15rem 1.25rem; text-decoration: none; color: #1e293b; transition: border-color 0.2s, transform 0.2s;
+            height: 100%;
+        }
+        .study-nav-card:hover { border-color: #6366f1; color: #4f46e5; transform: translateY(-2px); }
+
+        /* =====================================================
+           BARRA SUPERIOR GAMIFICADA (ESTILO RPG / MINECRAFT)
+           ===================================================== */
+        .rpg-topbar-row1 {
+            height: 60px; background: #130f26; border-bottom: 1px solid #282147;
+            display: flex; align-items: center; justify-content: space-between; padding: 0 1.25rem; flex-shrink: 0;
+        }
+        .rpg-brand-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem; box-shadow: 0 0 15px rgba(168, 85, 247, 0.35);
+        }
+        .rpg-eyebrow {
+            font-family: 'Roboto Mono', monospace; font-size: 0.65rem; font-weight: 700;
+            color: #fbbf24; letter-spacing: 0.14em; text-transform: uppercase; display: block; line-height: 1.1;
+        }
+        .rpg-main-title { color: #f8fafc; font-size: 1rem; font-weight: 700; margin: 0; }
+        .rpg-ctrl-group { display: flex; align-items: center; gap: 0.5rem; }
+        .rpg-btn-box {
+            background: #1c1636; border: 1px solid #382d63; color: #e2e8f0;
+            border-radius: 8px; height: 36px; padding: 0 12px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-family: 'Roboto Mono', monospace; font-size: 0.82rem; font-weight: 600;
+            cursor: pointer; transition: all 0.15s;
+        }
+        .rpg-btn-box:hover:not(:disabled) { background: #2a2152; border-color: #a855f7; color: #fff; }
+        .rpg-btn-box:disabled { opacity: 0.35; cursor: default; }
+        .rpg-zoom-box {
+            display: flex; align-items: center; background: #1c1636;
+            border: 1px solid #382d63; border-radius: 8px; height: 36px; overflow: hidden;
+        }
+        .rpg-zoom-btn { background: none; border: none; color: #cbd5e1; width: 30px; height: 100%; font-weight: 700; cursor: pointer; }
+        .rpg-zoom-btn:hover { background: #2a2152; color: #fff; }
+        .rpg-zoom-val {
+            font-family: 'Roboto Mono', monospace; font-size: 0.78rem; font-weight: 700;
+            color: #fbbf24; padding: 0 8px; border-left: 1px solid #382d63; border-right: 1px solid #382d63;
+        }
+
+        /* Faixa 2: Trilha + Personagem Minecraft + XP + Moedas */
+        .rpg-topbar-row2 {
+            height: 54px; background: #181330; border-bottom: 1px solid #2d2552;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 1.5rem; gap: 1.5rem; flex-shrink: 0;
+        }
+        .rpg-phase-label {
+            font-family: 'Roboto Mono', monospace; font-size: 0.75rem; font-weight: 700;
+            letter-spacing: 0.08em; color: #cbd5e1; white-space: nowrap; min-width: 240px;
+        }
+        .rpg-phase-label .f-num { color: #c084fc; }
+        .rpg-track-wrapper {
+            flex: 1; position: relative; height: 36px; display: flex; align-items: center;
+            max-width: 680px; margin: 0 auto;
+        }
+        .rpg-track-bg {
+            position: absolute; left: 0; right: 0; height: 5px;
+            background: #2e2654; border-radius: 4px; top: 50%; transform: translateY(-50%);
+        }
+        .rpg-track-fill {
+            position: absolute; left: 0; height: 5px; width: 0%;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            border-radius: 4px; top: 50%; transform: translateY(-50%);
+            transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+        }
+        .rpg-nodes-list {
+            position: relative; z-index: 2; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .rpg-node {
+            width: 14px; height: 14px; border-radius: 50%;
+            background: #181330; border: 2px solid #433878;
+            cursor: pointer; transition: all 0.25s; padding: 0;
+        }
+        .rpg-node.completed { background: #fbbf24; border-color: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.6); }
+        .rpg-node.current { width: 18px; height: 18px; background: #a855f7; border: 3px solid #fff; box-shadow: 0 0 14px #a855f7; }
+
+        /* Personagem Estilo Minecraft */
+        .minecraft-walker {
+            position: absolute; top: -14px; left: 0%;
+            transform: translateX(-50%);
+            z-index: 5; pointer-events: none;
+            transition: left 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 3px 6px rgba(168, 85, 247, 0.7));
+        }
+        .minecraft-walker.jumping svg { animation: mcJump 0.35s ease; }
+        @keyframes mcJump {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-9px) rotate(4deg); }
+        }
+
+        .rpg-stats-panel { display: flex; align-items: center; gap: 1rem; white-space: nowrap; }
+        .rpg-xp-wrap { display: flex; align-items: center; gap: 0.45rem; }
+        .rpg-xp-text { font-family: 'Roboto Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #c084fc; }
+        .rpg-xp-bar { width: 90px; height: 8px; background: #2a224d; border-radius: 6px; overflow: hidden; border: 1px solid #3f3370; }
+        .rpg-xp-fill { height: 100%; width: 20%; background: linear-gradient(90deg, #a855f7, #c084fc); transition: width 0.35s ease; }
+        .rpg-coin-pill { display: flex; align-items: center; gap: 0.35rem; font-family: 'Roboto Mono', monospace; font-size: 0.9rem; font-weight: 800; color: #fbbf24; }
+        .rpg-coin-icon {
+            width: 22px; height: 22px; border-radius: 50%;
+            background: linear-gradient(135deg, #fbbf24, #d97706);
+            color: #130f26; font-size: 0.75rem; font-weight: 900;
+            display: inline-flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
+        }
+
+        /* Slides */
+        .slide-deck-container { flex: 1; display: flex; flex-direction: column; background: #0d0b18; color: #e6edf3; overflow-y: auto; padding: 2.25rem 1rem; }
+        .slide-card { display: none; max-width: 900px; width: 100%; margin: 0 auto; background: #161229; border: 1px solid #2e2654; border-radius: 1rem; padding: 2rem; box-shadow: 0 20px 40px rgba(0,0,0,0.45); }
+        .slide-card.active { display: block; animation: fadeIn 0.25s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .fase-badge { display: inline-block; background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); font-family: 'Roboto Mono', monospace; font-size: 0.75rem; padding: 0.2rem 0.65rem; border-radius: 1rem; margin-bottom: 0.75rem; }
+        .simulador-box { background: #0d0b18; border: 1px solid #2e2654; border-radius: 0.75rem; padding: 1.25rem; margin-top: 1.25rem; }
+        .p5-canvas-mock { position: relative; width: 300px; height: 220px; background: #1e293b; border: 2px solid #a855f7; border-radius: 6px; overflow: hidden; margin: 0 auto; }
+        .slide-nav-bar { max-width: 900px; width: 100%; margin: 1.25rem auto 0; display: flex; align-items: center; justify-content: space-between; }
+
+        .finish-portal-box {
+            background: radial-gradient(circle at top, rgba(168,85,247,0.22), rgba(22,18,41,0.95));
+            border: 2px solid #a855f7; border-radius: 1rem; padding: 2rem; text-align: center;
+        }
+        .next-lesson-cta {
+            display: inline-flex; align-items: center; gap: 0.75rem;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #130f26; font-weight: 800; font-size: 1.05rem;
+            padding: 0.9rem 2rem; border-radius: 0.75rem; text-decoration: none;
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35); transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .next-lesson-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(245, 158, 11, 0.5); color: #000; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark site-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html">Prof. Flávio<span class="brand-dot">.</span></a>
+        <a href="index.html" class="btn btn-outline-light btn-sm"><i class="bi bi-grid me-1"></i> Todas as Unidades</a>
+    </div>
+</nav>
+
+<div class="breadcrumb-section">
+    <div class="container">
+        <ol class="breadcrumb mb-0 small">
+            <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none">Início</a></li>
+            <li class="breadcrumb-item active">Unidade 02: Arte Interativa com P5.js</li>
+        </ol>
+    </div>
+</div>
+
+<main class="container study-shell">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="study-hero-panel">
+                <span class="study-kicker"><i class="bi bi-palette2"></i> Unidade 02</span>
+                <h1>Lógica de programação: criando arte interativa com P5.js</h1>
+                <p class="text-secondary mb-0">Domine o plano cartesiano da tela, funções de desenho, mistura de cores RGB e captura do movimento do mouse para criar arte digital interativa.</p>
+
+                <div class="study-summary">
+                    <div class="study-summary-label">Resumo da Aula</div>
+                    <p class="mb-2">Esta aula transforma linhas de código JavaScript em elementos gráficos dinâmicos usando a biblioteca <strong>p5.js</strong>. Você aprenderá o ciclo fundamental de todo programa visual: configurar a tela uma vez com <code>setup()</code> e desenhar continuamente a 60 quadros por segundo dentro da função <code>draw()</code>.</p>
+                    <p class="mb-0">Nos simuladores interativos, você vai experimentar como funcionam as coordenadas <code>(x, y)</code> a partir do canto superior esquerdo <code>(0,0)</code>, como combinar luzes Vermelha, Verde e Azul com <code>fill(R, G, B)</code> e como dar vida ao desenho usando <code>mouseX</code> e <code>mouseY</code>.</p>
+                </div>
+
+                <div class="study-meta-list">
+                    <span><i class="bi bi-controller text-primary"></i> 5 Fases Gamificadas com XP</span>
+                    <span><i class="bi bi-sliders text-primary"></i> 3 Simuladores Gráficos p5.js</span>
+                    <span><i class="bi bi-check2-circle text-primary"></i> Quiz com Feedback</span>
+                </div>
+            </section>
+
+            <section class="study-section-card" id="conteudo-estudo">
+                <h2 class="h5 fw-bold mb-1">A Jornada do Código — Unidade 02</h2>
+                <p class="small text-secondary mb-2">Clique abaixo para iniciar a jornada em tela cheia, guiar seu personagem pelas fases do p5.js e desbloquear a Unidade 03.</p>
+
+                <div class="study-interactive-entry" onclick="abrirModalAula()" role="button" tabindex="0">
+                    <div class="study-interactive-entry__icon">⚔️</div>
+                    <div class="flex-grow-1">
+                        <div class="study-interactive-entry__eyebrow">Aula Interativa • Jornada Gamificada</div>
+                        <div class="study-interactive-entry__title">O Atelier do Código: Dominando o p5.js</div>
+                        <div class="study-interactive-entry__copy">5 Fases com personagem em progresso, simulador de plano cartesiano, RGB e mouse.</div>
+                    </div>
+                    <i class="bi bi-box-arrow-up-right fs-4 text-warning"></i>
+                </div>
+
+                <!-- Exercícios -->
+                <button class="sec-toggle-btn" onclick="toggleSecao('secao-exercicios', this)">
+                    <span><i class="bi bi-code-square me-2 text-primary"></i> Atividades Práticas e Desafios (No Editor p5.js)</span>
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+                <div id="secao-exercicios" class="sec-corpo">
+                    <div class="ex-item">
+                        <div class="ex-header">
+                            <span class="ex-num">1</span>
+                            <span class="ex-tipo ex-tipo-teorico">Rastreio de Coordenadas</span>
+                            <h4 class="h6 mb-0 fw-bold">Onde o círculo vai aparecer?</h4>
+                        </div>
+                        <div class="ex-body">
+                            Considere uma tela criada com <code>createCanvas(400, 400);</code>. Se executarmos o comando <code>circle(200, 50, 80);</code>, em qual região da tela o círculo será desenhado (topo, centro ou base)?
+                        </div>
+                    </div>
+
+                    <div class="ex-item">
+                        <div class="ex-header">
+                            <span class="ex-num">2</span>
+                            <span class="ex-tipo ex-tipo-pratico">Mão na Massa</span>
+                            <h4 class="h6 mb-0 fw-bold">Criando um Rosto Robótico</h4>
+                        </div>
+                        <div class="ex-body">
+                            No editor do p5.js (<code>editor.p5js.org</code>), dentro da função <code>draw()</code>, utilize dois comandos <code>circle(x, y, d)</code> para fazer os olhos e um comando <code>rect(x, y, largura, altura)</code> para fazer a boca de um robô.
+                        </div>
+                    </div>
+
+                    <div class="ex-item mb-0">
+                        <div class="ex-header">
+                            <span class="ex-num">3</span>
+                            <span class="ex-tipo ex-tipo-desafio">Desafio Interativo</span>
+                            <h4 class="h6 mb-0 fw-bold">Pincel de Pintura Digital</h4>
+                        </div>
+                        <div class="ex-body">
+                            Substitua as coordenadas fixas do seu círculo por <code>circle(mouseX, mouseY, 40);</code>. Depois, mova o <code>background(220);</code> de dentro do <code>draw()</code> para dentro do <code>setup()</code> e veja o rastro de tinta se formar!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz -->
+                <button class="sec-toggle-btn" onclick="toggleSecao('secao-quiz', this)">
+                    <span><i class="bi bi-patch-question me-2 text-primary"></i> Quiz de Validação (4 Questões)</span>
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+                <div id="secao-quiz" class="sec-corpo">
+                    <div class="quiz-q" data-index="1">
+                        <div class="quiz-pergunta"><span class="quiz-num">1</span><span>Qual é a principal diferença entre as funções <code>setup()</code> e <code>draw()</code> no p5.js?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q1" data-correct="true"> <span><code>setup()</code> roda apenas uma vez no início, enquanto <code>draw()</code> repete continuamente em loop.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q1" data-correct="false"> <span><code>setup()</code> serve apenas para escolher cores e <code>draw()</code> roda uma única vez.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q1" data-correct="false"> <span>Não há diferença, as duas executam apenas quando o usuário clica com o mouse.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> <code>setup()</code> prepara o palco uma vez, e <code>draw()</code> redesenha a tela cerca de 60 vezes por segundo.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="2">
+                        <div class="quiz-pergunta"><span class="quiz-num">2</span><span>No plano cartesiano do p5.js, onde fica localizada a origem <code>(0, 0)</code> e para onde cresce o eixo Y?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q2" data-correct="false"> <span>No centro da tela, e o Y cresce para cima.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q2" data-correct="true"> <span>No canto superior esquerdo da tela, e o Y cresce para baixo.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q2" data-correct="false"> <span>No canto inferior esquerdo da tela, igual no caderno de Matemática.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> Nas telas digitais, a contagem começa no canto superior esquerdo <code>(0,0)</code>; X aumenta para a direita e Y aumenta para baixo.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="3">
+                        <div class="quiz-pergunta"><span class="quiz-num">3</span><span>Para pintar um círculo de vermelho puro usando o padrão RGB, qual comando colocamos antes do <code>circle()</code>?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q3" data-correct="true"> <span><code>fill(255, 0, 0);</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q3" data-correct="false"> <span><code>fill(0, 0, 255);</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q3" data-correct="false"> <span><code>colorir(100, 100, 100);</code></span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> No sistema RGB, o primeiro valor é o Vermelho (255) e os outros dois ficam em 0.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="4">
+                        <div class="quiz-pergunta"><span class="quiz-num">4</span><span>Quais variáveis nativas do p5.js armazenam automaticamente a posição atual do ponteiro do mouse?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q4" data-correct="false"> <span><code>xMouse</code> e <code>yMouse</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q4" data-correct="false"> <span><code>cursorX</code> e <code>cursorY</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q4" data-correct="true"> <span><code>mouseX</code> e <code>mouseY</code></span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> As variáveis <code>mouseX</code> e <code>mouseY</code> guardam em tempo real a coordenada horizontal e vertical do cursor.</div>
+                    </div>
+
+                    <button class="quiz-submit" onclick="verificarQuiz()">Verificar Respostas</button>
+                    <div id="quiz-resultado-geral" class="quiz-resultado"></div>
+                </div>
+            </section>
+
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <a href="aula-01.html" class="study-nav-card">
+                        <span class="small text-muted d-block"><i class="bi bi-arrow-left"></i> Unidade Anterior</span>
+                        <strong>Unidade 01 — Introdução à computação: tecnologias na sociedade do futuro</strong>
+                    </a>
+                </div>
+                <div class="col-sm-6">
+                    <a href="aula-03.html" class="study-nav-card text-sm-end">
+                        <span class="small text-muted d-block">Próxima Unidade <i class="bi bi-arrow-right"></i></span>
+                        <strong>Unidade 03 — Listas, funções e repetição: criando um jogo de corrida</strong>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <section class="study-sidecard">
+                <h3 class="h6 fw-bold mb-3">Trilha Completa de Aulas</h3>
+                <div class="list-group list-group-flush small">
+                    <a href="aula-01.html" class="list-group-item list-group-item-action">01. Introdução à Computação</a>
+                    <a href="aula-02.html" class="list-group-item list-group-item-action active">02. Arte Interativa com P5.js</a>
+                    <a href="aula-03.html" class="list-group-item list-group-item-action">03. Jogo de Corrida (Listas e Repetição)</a>
+                    <a href="aula-04.html" class="list-group-item list-group-item-action">04. Agrinho 2026 - Front-End</a>
+                    <a href="aula-05.html" class="list-group-item list-group-item-action">05. Página Web: Do Zero à Interação</a>
+                    <a href="aula-06.html" class="list-group-item list-group-item-action">06. Aprimorando Interfaces Digitais</a>
+                    <a href="aula-07.html" class="list-group-item list-group-item-action">07. Inteligência Artificial: Prototipando</a>
+                    <a href="aula-08.html" class="list-group-item list-group-item-action">08. Simulação com Planilhas</a>
+                    <a href="aula-09.html" class="list-group-item list-group-item-action">09. Introdução a Python - Desafios</a>
+                    <a href="aula-10.html" class="list-group-item list-group-item-action">10. Ciência de Dados com Python</a>
+                    <a href="aula-11.html" class="list-group-item list-group-item-action">11. Algoritmos: Aventura HTML/CSS/JS</a>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<!-- =========================================================================
+     MODAL TELA CHEIA COM CABEÇALHO GAMIFICADO E PERSONAGEM MINECRAFT
+     ========================================================================= -->
+<div id="aulaModal" style="display: none; position: fixed; inset: 0; z-index: 99999; background: #0d0b18; flex-direction: column; width: 100vw; height: 100dvh;">
+    
+    <!-- FAIXA 1 DO TOPO -->
+    <div class="rpg-topbar-row1">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rpg-brand-icon">⚔️</div>
+            <div>
+                <span class="rpg-eyebrow">AULA INTERATIVA</span>
+                <h3 class="rpg-main-title">A Jornada do Código — Arte Interativa com P5.js</h3>
+            </div>
+        </div>
+
+        <div class="rpg-ctrl-group">
+            <button class="rpg-btn-box" id="topBtnPrev" onclick="mudarSlide(-1)" disabled title="Fase Anterior">◀</button>
+            <span class="font-monospace small text-light px-2" id="topSlideCount">1 / 5</span>
+            <button class="rpg-btn-box" id="topBtnNext" onclick="mudarSlide(1)" title="Próxima Fase">▶</button>
+
+            <div class="rpg-zoom-box ms-2 d-none d-sm-flex">
+                <button class="rpg-zoom-btn" onclick="aulaFonte(-1)" title="Diminuir fonte">−</button>
+                <span class="rpg-zoom-val" id="aulaFonteVal">100%</span>
+                <button class="rpg-zoom-btn" onclick="aulaFonte(1)" title="Aumentar fonte">+</button>
+            </div>
+
+            <button class="rpg-btn-box ms-1" onclick="aulaModalFS()" title="Tela Cheia"><i class="bi bi-fullscreen" id="iconeFS"></i></button>
+            <button class="rpg-btn-box ms-1 text-danger border-danger" onclick="fecharModalAula()" title="Fechar"><i class="bi bi-x-lg"></i></button>
+        </div>
+    </div>
+
+    <!-- FAIXA 2 DO TOPO: TRILHA + PERSONAGEM MINECRAFT + XP + MOEDAS -->
+    <div class="rpg-topbar-row2">
+        <div class="rpg-phase-label">
+            FASE <span class="f-num" id="rpgPhaseNum">01</span> · <span id="rpgPhaseName">SETUP E DRAW</span>
+        </div>
+
+        <div class="rpg-track-wrapper">
+            <div class="rpg-track-bg"></div>
+            <div class="rpg-track-fill" id="rpgTrackFill"></div>
+
+            <!-- Bonequinho Estilo Minecraft / Voxel -->
+            <div class="minecraft-walker" id="mcWalker">
+                <svg width="26" height="30" viewBox="0 0 12 14" xmlns="http://www.w3.org/2000/svg" style="shape-rendering: crispEdges;">
+                    <rect x="3" y="0" width="6" height="2" fill="#fbbf24"/>
+                    <rect x="3" y="2" width="6" height="3" fill="#c084fc"/>
+                    <rect x="4" y="3" width="1" height="1" fill="#130f26"/>
+                    <rect x="7" y="3" width="1" height="1" fill="#130f26"/>
+                    <rect x="3" y="5" width="6" height="4" fill="#9333ea"/>
+                    <rect x="9" y="4" width="1" height="5" fill="#fbbf24"/>
+                    <rect x="4" y="9" width="1.5" height="4" fill="#a855f7"/>
+                    <rect x="6.5" y="9" width="1.5" height="4" fill="#a855f7"/>
+                </svg>
+            </div>
+
+            <div class="rpg-nodes-list" id="rpgNodesList">
+                <button class="rpg-node current" onclick="irParaSlide(0)" title="Fase 1"></button>
+                <button class="rpg-node" onclick="irParaSlide(1)" title="Fase 2"></button>
+                <button class="rpg-node" onclick="irParaSlide(2)" title="Fase 3"></button>
+                <button class="rpg-node" onclick="irParaSlide(3)" title="Fase 4"></button>
+                <button class="rpg-node" onclick="irParaSlide(4)" title="Fase 5 - Portal Final"></button>
+            </div>
+        </div>
+
+        <div class="rpg-stats-panel">
+            <div class="rpg-xp-wrap d-none d-md-flex">
+                <span class="rpg-xp-text">XP</span>
+                <div class="rpg-xp-bar">
+                    <div class="rpg-xp-fill" id="rpgXpFill"></div>
+                </div>
+            </div>
+            <div class="rpg-coin-pill">
+                <span class="rpg-coin-icon">$</span>
+                <span id="rpgCoinVal">25</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÁREA DOS SLIDES -->
+    <div class="slide-deck-container" id="slideDeckArea">
+        
+        <!-- SLIDE 1 -->
+        <div class="slide-card active" data-title="SETUP E DRAW">
+            <span class="fase-badge">FASE 01 DE 05 • ESTRUTURA DE UM SKETCH</span>
+            <h2 class="h3 fw-bold mb-3">As Duas Funções Principais: <code>setup()</code> e <code>draw()</code></h2>
+            <p class="text-secondary">No p5.js, todo programa é chamado de <strong>sketch</strong> (esboço artístico). Ele divide a execução em dois blocos essenciais:</p>
+            <div class="row g-3 my-2">
+                <div class="col-md-6">
+                    <div class="p-3 rounded border border-secondary bg-dark h-100">
+                        <h4 class="h6 text-info fw-bold"><i class="bi bi-gear-fill me-1"></i> 1. function setup()</h4>
+                        <p class="small mb-0">Executa <strong>uma única vez</strong> no início. Ideal para definir a largura e altura da tela com <code>createCanvas(400, 400)</code>.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 rounded border border-secondary bg-dark h-100">
+                        <h4 class="h6 text-warning fw-bold"><i class="bi bi-arrow-repeat me-1"></i> 2. function draw()</h4>
+                        <p class="small mb-0">Executa em <strong>loop contínuo</strong> (60 vezes por segundo). Tudo o que desenha formas ou anima objetos fica aqui dentro.</p>
+                    </div>
+                </div>
+            </div>
+            <pre class="rounded mt-3"><code class="language-javascript">function setup() {
+  createCanvas(400, 400); // Cria uma tela de 400x400 pixels
+}
+
+function draw() {
+  background(220);        // Pinta o fundo de cinza claro a cada quadro
+  circle(200, 200, 80);   // Desenha um círculo no centro (x=200, y=200)
+}</code></pre>
+        </div>
+
+        <!-- SLIDE 2: SIMULADOR DE COORDENADAS -->
+        <div class="slide-card" data-title="PLANO CARTESIANO (X, Y)">
+            <span class="fase-badge">FASE 02 DE 05 • SIMULADOR DE COORDENADAS</span>
+            <h2 class="h3 fw-bold mb-2">Explorando o Plano Cartesiano <code>(x, y)</code></h2>
+            <p class="small text-secondary">Arraste os controles para ver como os números dentro de <code>circle(x, y, diametro)</code> movem a figura na tela:</p>
+
+            <div class="simulador-box">
+                <div class="row align-items-center g-4">
+                    <div class="col-md-6">
+                        <label class="form-label small d-flex justify-content-between">
+                            <span>Posição Horizontal (<code>x</code>):</span>
+                            <strong class="text-info" id="valX">150</strong>
+                        </label>
+                        <input type="range" class="form-range" min="20" max="280" value="150" id="rangeX" oninput="atualizarSimulador()">
+
+                        <label class="form-label small d-flex justify-content-between mt-2">
+                            <span>Posição Vertical (<code>y</code>):</span>
+                            <strong class="text-info" id="valY">110</strong>
+                        </label>
+                        <input type="range" class="form-range" min="20" max="200" value="110" id="rangeY" oninput="atualizarSimulador()">
+
+                        <label class="form-label small d-flex justify-content-between mt-2">
+                            <span>Diâmetro (<code>d</code>):</span>
+                            <strong class="text-warning" id="valD">50</strong>
+                        </label>
+                        <input type="range" class="form-range" min="15" max="110" value="50" id="rangeD" oninput="atualizarSimulador()">
+
+                        <div class="p-2 rounded bg-black border border-secondary mt-3 font-monospace small text-center">
+                            <span class="text-info">circle</span>(<span id="codeX">150</span>, <span id="codeY">110</span>, <span id="codeD">50</span>);
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-center">
+                        <div class="p5-canvas-mock" id="mockCanvas">
+                            <span style="position:absolute; top:4px; left:6px; font-size:10px; color:#94a3b8; font-family:monospace;">(0,0)</span>
+                            <div id="simCircle" style="position:absolute; width:50px; height:50px; border-radius:50%; background:#38bdf8; border:2px solid #fff; left:150px; top:110px; transform:translate(-50%, -50%);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: SIMULADOR RGB -->
+        <div class="slide-card" data-title="MISTURADOR DE CORES RGB">
+            <span class="fase-badge">FASE 03 DE 05 • LABORATÓRIO DE CORES RGB</span>
+            <h2 class="h3 fw-bold mb-2">Misturando Luz com <code>fill(R, G, B)</code></h2>
+            <p class="small text-secondary">As cores digitais são formadas por 3 canais de luz de <code>0</code> a <code>255</code>: Vermelho (<strong>R</strong>ed), Verde (<strong>G</strong>reen) e Azul (<strong>B</strong>lue):</p>
+
+            <div class="simulador-box">
+                <div class="row align-items-center g-4">
+                    <div class="col-md-7">
+                        <label class="small d-flex justify-content-between text-danger fw-bold"><span>Red (Vermelho)</span><span id="valR">99</span></label>
+                        <input type="range" class="form-range" min="0" max="255" value="99" id="rangeR" oninput="atualizarCor()">
+
+                        <label class="small d-flex justify-content-between text-success fw-bold mt-2"><span>Green (Verde)</span><span id="valG">102</span></label>
+                        <input type="range" class="form-range" min="0" max="255" value="102" id="rangeG" oninput="atualizarCor()">
+
+                        <label class="small d-flex justify-content-between text-info fw-bold mt-2"><span>Blue (Azul)</span><span id="valB">241</span></label>
+                        <input type="range" class="form-range" min="0" max="255" value="241" id="rangeB" oninput="atualizarCor()">
+                    </div>
+                    <div class="col-md-5 text-center">
+                        <div id="previewRGB" style="width:120px; height:120px; border-radius:1rem; margin:0 auto; background:rgb(99,102,241); border:3px solid #fff; box-shadow:0 0 25px rgba(99,102,241,0.5);"></div>
+                        <div class="mt-3 font-monospace small bg-black p-2 rounded border border-secondary">
+                            <span class="text-warning">fill</span>(<span id="codeRGB">99, 102, 241</span>);
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: SIMULADOR DE MOUSE -->
+        <div class="slide-card" data-title="RASTREAMENTO DO MOUSE">
+            <span class="fase-badge">FASE 04 DE 05 • INTERATIVIDADE</span>
+            <h2 class="h3 fw-bold mb-2">Capturando o Cursor com <code>mouseX</code> e <code>mouseY</code></h2>
+            <p class="small text-secondary">Mova o mouse dentro do quadro abaixo para testar como o p5.js atualiza a posição da forma a cada quadro:</p>
+
+            <div class="simulador-box text-center">
+                <div class="p5-canvas-mock" id="mouseCanvas" onmousemove="moverBolinhaMouse(event)" style="cursor:crosshair; width:100%; max-width:420px; height:200px;">
+                    <span id="coordHud" style="position:absolute; top:8px; left:10px; font-family:monospace; font-size:12px; color:#38bdf8;">mouseX: 210 | mouseY: 100</span>
+                    <div id="mouseFollower" style="position:absolute; width:36px; height:36px; border-radius:50%; background:#f43f5e; border:2px solid #fff; left:210px; top:100px; transform:translate(-50%,-50%); pointer-events:none;"></div>
+                </div>
+                <pre class="rounded mt-3 text-start mb-0"><code class="language-javascript">function draw() {
+  background(30, 41, 59);
+  fill(244, 63, 94);
+  circle(mouseX, mouseY, 36); // O círculo acompanha o ponteiro!
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: FIM DA JORNADA & PORTAL PARA A PRÓXIMA LIÇÃO -->
+        <div class="slide-card" data-title="ATELIER CONCLUÍDO!">
+            <div class="finish-portal-box">
+                <div class="display-3 mb-2">🎨🏆</div>
+                <span class="fase-badge">FASE FINAL • PORTAL DESBLOQUEADO</span>
+                <h2 class="h2 fw-extrabold text-white mb-2">Mestre do Atelier Digital p5.js!</h2>
+                <p class="text-light opacity-75 mb-4" style="max-width: 600px; margin: 0 auto;">
+                    Você dominou <code>setup()</code>, <code>draw()</code>, coordenadas cartesianas, cores RGB e interatividade com o mouse! Agora está pronto para usar esses poderes para construir um jogo de corrida completo.
+                </p>
+
+                <div class="d-flex justify-content-center gap-3 mb-4 flex-wrap">
+                    <div class="px-4 py-2 rounded bg-dark border border-warning text-warning font-monospace fw-bold">
+                        ⭐ 100% XP Completo
+                    </div>
+                    <div class="px-4 py-2 rounded bg-dark border border-info text-info font-monospace fw-bold">
+                        💰 +125 Moedas Conquistadas
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <button class="btn btn-outline-light px-4 py-2" onclick="fecharModalAula()">
+                        <i class="bi bi-patch-question me-1"></i> Resolver o Quiz da Aula 02
+                    </button>
+                    <a href="aula-03.html" class="next-lesson-cta">
+                        <span>Avançar para a Unidade 03: Jogo de Corrida</span>
+                        <i class="bi bi-arrow-right-circle-fill fs-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide-nav-bar">
+            <button class="btn btn-outline-light btn-sm px-3" id="btnPrevSlide" onclick="mudarSlide(-1)" disabled><i class="bi bi-arrow-left me-1"></i> Fase Anterior</button>
+            <span class="font-monospace small text-secondary" id="indicadorSlide">Fase 1 de 5</span>
+            <button class="btn btn-primary btn-sm px-3" id="btnNextSlide" onclick="mudarSlide(1)">Próxima Fase <i class="bi bi-arrow-right ms-1"></i></button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+<script>
+function abrirModalAula() {
+    document.getElementById('aulaModal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    atualizarBarraRPG();
+}
+function fecharModalAula() {
+    document.getElementById('aulaModal').style.display = 'none';
+    document.body.style.overflow = '';
+    if (document.fullscreenElement) document.exitFullscreen();
+}
+function aulaModalFS() {
+    var modal = document.getElementById('aulaModal');
+    if (!document.fullscreenElement) modal.requestFullscreen();
+    else document.exitFullscreen();
+}
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !document.fullscreenElement) fecharModalAula();
+});
+
+var aulaZoomNivel = 100;
+function aulaFonte(dir) {
+    var novo = aulaZoomNivel + dir * 10;
+    if (novo < 70 || novo > 150) return;
+    aulaZoomNivel = novo;
+    document.getElementById('slideDeckArea').style.zoom = aulaZoomNivel / 100;
+    document.getElementById('aulaFonteVal').textContent = aulaZoomNivel + '%';
+}
+
+var slideAtual = 0;
+var slides = document.querySelectorAll('.slide-card');
+var nodes = document.querySelectorAll('#rpgNodesList .rpg-node');
+
+function mudarSlide(dir) {
+    irParaSlide(slideAtual + dir);
+}
+
+function irParaSlide(index) {
+    if (index < 0 || index >= slides.length) return;
+    slides[slideAtual].classList.remove('active');
+    slideAtual = index;
+    slides[slideAtual].classList.add('active');
+    atualizarBarraRPG();
+}
+
+function atualizarBarraRPG() {
+    var total = slides.length;
+    var pctTrilha = total > 1 ? (slideAtual / (total - 1)) * 100 : 0;
+    var pctXP = Math.round(((slideAtual + 1) / total) * 100);
+
+    document.getElementById('rpgTrackFill').style.width = pctTrilha + '%';
+    var walker = document.getElementById('mcWalker');
+    walker.style.left = pctTrilha + '%';
+    walker.classList.remove('jumping');
+    void walker.offsetWidth;
+    walker.classList.add('jumping');
+
+    nodes.forEach(function(n, i) {
+        n.classList.remove('completed', 'current');
+        if (i < slideAtual) n.classList.add('completed');
+        else if (i === slideAtual) n.classList.add('current');
+    });
+
+    var numStr = (slideAtual + 1) < 10 ? '0' + (slideAtual + 1) : (slideAtual + 1);
+    document.getElementById('rpgPhaseNum').textContent = numStr;
+    document.getElementById('rpgPhaseName').textContent = slides[slideAtual].dataset.title;
+    document.getElementById('topSlideCount').textContent = (slideAtual + 1) + ' / ' + total;
+    document.getElementById('indicadorSlide').textContent = 'Fase ' + (slideAtual + 1) + ' de ' + total;
+
+    document.getElementById('rpgXpFill').style.width = pctXP + '%';
+    document.getElementById('rpgCoinVal').textContent = (slideAtual + 1) * 25;
+
+    var isFirst = (slideAtual === 0);
+    var isLast = (slideAtual === total - 1);
+    document.getElementById('btnPrevSlide').disabled = isFirst;
+    document.getElementById('topBtnPrev').disabled = isFirst;
+    document.getElementById('btnNextSlide').disabled = isLast;
+    document.getElementById('topBtnNext').disabled = isLast;
+}
+
+function atualizarSimulador() {
+    var x = document.getElementById('rangeX').value;
+    var y = document.getElementById('rangeY').value;
+    var d = document.getElementById('rangeD').value;
+    document.getElementById('valX').textContent = x;
+    document.getElementById('valY').textContent = y;
+    document.getElementById('valD').textContent = d;
+    document.getElementById('codeX').textContent = x;
+    document.getElementById('codeY').textContent = y;
+    document.getElementById('codeD').textContent = d;
+    var c = document.getElementById('simCircle');
+    c.style.left = x + 'px';
+    c.style.top = y + 'px';
+    c.style.width = d + 'px';
+    c.style.height = d + 'px';
+}
+
+function atualizarCor() {
+    var r = document.getElementById('rangeR').value;
+    var g = document.getElementById('rangeG').value;
+    var b = document.getElementById('rangeB').value;
+    document.getElementById('valR').textContent = r;
+    document.getElementById('valG').textContent = g;
+    document.getElementById('valB').textContent = b;
+    var rgbStr = r + ', ' + g + ', ' + b;
+    document.getElementById('codeRGB').textContent = rgbStr;
+    var box = document.getElementById('previewRGB');
+    box.style.background = 'rgb(' + rgbStr + ')';
+    box.style.boxShadow = '0 0 25px rgba(' + rgbStr + ', 0.6)';
+}
+
+function moverBolinhaMouse(e) {
+    var rect = document.getElementById('mouseCanvas').getBoundingClientRect();
+    var x = Math.round(e.clientX - rect.left);
+    var y = Math.round(e.clientY - rect.top);
+    var bolinha = document.getElementById('mouseFollower');
+    bolinha.style.left = x + 'px';
+    bolinha.style.top = y + 'px';
+    document.getElementById('coordHud').textContent = 'mouseX: ' + x + ' | mouseY: ' + y;
+}
+
+function toggleSecao(id, btn) {
+    var corpo = document.getElementById(id);
+    var aberto = corpo.style.display === 'block';
+    corpo.style.display = aberto ? 'none' : 'block';
+    btn.classList.toggle('aberto', !aberto);
+}
+
+function verificarQuiz() {
+    var questoes = document.querySelectorAll('#secao-quiz .quiz-q');
+    var acertos = 0;
+    questoes.forEach(function(q) {
+        var idx = q.dataset.index;
+        var sel = q.querySelector('input[name="q' + idx + '"]:checked');
+        if (!sel) return;
+        var correto = sel.dataset.correct === 'true';
+        if (correto) acertos++;
+        q.querySelectorAll('.quiz-opcao').forEach(function(op) {
+            var inp = op.querySelector('input');
+            inp.disabled = true;
+            if (inp.dataset.correct === 'true') op.classList.add('correta');
+            else if (inp.checked) op.classList.add('errada');
+        });
+        q.querySelector('.quiz-explicacao').style.display = 'block';
+        q.classList.add(correto ? 'acertou' : 'errou');
+    });
+    var pct = Math.round((acertos / questoes.length) * 100);
+    var div = document.getElementById('quiz-resultado-geral');
+    div.style.display = 'block';
+    div.className = 'quiz-resultado ' + (pct >= 70 ? 'bom' : pct >= 40 ? 'medio' : 'ruim');
+    div.innerHTML = 'Você acertou <strong>' + acertos + ' de ' + questoes.length + '</strong> (' + pct + '%)!';
+}
+</script>
+</body>
+</html>

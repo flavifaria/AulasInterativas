@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Front-End 01 - Como a Internet Funciona: A Web e o Protocolo HTTP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
+
+    <style>
+        :root {
+            --accent: #0284c7;
+            --accent-deep: #0369a1;
+            --accent-tint: rgba(2, 132, 199, 0.08);
+            --ink: #0f172a;
+            --ink-muted: #475569;
+            --glass-bg: rgba(255, 255, 255, 0.72);
+            --glass-strong: rgba(255, 255, 255, 0.88);
+            --glass-subtle: rgba(255, 255, 255, 0.52);
+            --glass-border: rgba(15, 23, 42, 0.14);
+            --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 1px 0 0 rgba(255, 255, 255, 0.7);
+            --glass-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Cantos retos absolutos em toda a interface */
+        *, *::before, *::after {
+            border-radius: 0 !important;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+            background-color: #eef4f9;
+            background-image:
+                radial-gradient(at 12% 8%, rgba(56, 189, 248, 0.22) 0px, transparent 48%),
+                radial-gradient(at 88% 14%, rgba(14, 165, 233, 0.16) 0px, transparent 45%),
+                radial-gradient(at 75% 85%, rgba(186, 230, 253, 0.35) 0px, transparent 52%),
+                linear-gradient(180deg, #f4f8fc 0%, #e6eff7 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, .navbar-brand { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        /* Barra Superior Liquid Glass Claro */
+        .site-navbar {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: var(--glass-highlight), 0 2px 12px rgba(15, 23, 42, 0.04);
+            height: 64px;
+        }
+        .site-navbar .navbar-brand { color: var(--ink); letter-spacing: -0.02em; }
+        .brand-dot { color: var(--accent); }
+
+        .breadcrumb-section {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 0.7rem 0;
+        }
+
+        .study-shell { padding: 2rem 0 4rem; }
+
+        /* Painéis Liquid Glass */
+        .study-hero-panel, .study-section-card, .study-sidecard {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(175%);
+            -webkit-backdrop-filter: blur(20px) saturate(175%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-highlight), var(--glass-shadow);
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .study-kicker {
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            background: rgba(2, 132, 199, 0.1);
+            border: 1px solid rgba(2, 132, 199, 0.3);
+            color: var(--accent-deep); font-weight: 700; font-size: 0.75rem;
+            padding: 0.32rem 0.75rem; margin-bottom: 0.85rem;
+            text-transform: uppercase; letter-spacing: 0.06em;
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        .study-hero-panel h1 { font-weight: 800; font-size: 1.85rem; color: var(--ink); letter-spacing: -0.02em; }
+
+        .study-summary {
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            border-left: 4px solid var(--accent);
+            padding: 1.25rem; margin: 1.25rem 0; font-size: 0.93rem; line-height: 1.65;
+            color: #1e293b;
+        }
+        .study-summary-label {
+            font-weight: 700; text-transform: uppercase; font-size: 0.74rem;
+            color: var(--accent-deep); margin-bottom: 0.5rem;
+            font-family: 'Roboto Mono', monospace; letter-spacing: 0.05em;
+        }
+
+        .study-meta-list {
+            display: flex; flex-wrap: wrap; gap: 1.25rem; font-size: 0.84rem;
+            color: var(--ink-muted); padding-top: 0.85rem;
+            border-top: 1px solid rgba(15, 23, 42, 0.1);
+        }
+        .study-meta-list span { display: flex; align-items: center; gap: 0.4rem; font-weight: 500; }
+
+        /* Cartão de Entrada da Aula Interativa (Liquid Glass Claro com Reflexo Especular) */
+        .study-interactive-entry {
+            display: flex; align-items: center; gap: 1.25rem;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(224, 242, 254, 0.78) 100%);
+            backdrop-filter: blur(22px) saturate(190%);
+            -webkit-backdrop-filter: blur(22px) saturate(190%);
+            color: var(--ink); padding: 1.5rem; cursor: pointer;
+            border: 1px solid rgba(2, 132, 199, 0.45);
+            border-left: 5px solid var(--accent);
+            box-shadow: var(--glass-highlight), 0 10px 26px rgba(2, 132, 199, 0.12);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            margin-top: 1rem;
+        }
+        .study-interactive-entry:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-deep);
+            box-shadow: var(--glass-highlight), 0 14px 30px rgba(2, 132, 199, 0.2);
+        }
+        .study-interactive-entry__icon {
+            width: 56px; height: 56px;
+            background: rgba(2, 132, 199, 0.12);
+            border: 1px solid rgba(2, 132, 199, 0.35);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.65rem; color: var(--accent-deep); flex-shrink: 0;
+        }
+        .study-interactive-entry__eyebrow {
+            font-size: 0.72rem; text-transform: uppercase; color: var(--accent-deep);
+            font-weight: 700; letter-spacing: 0.08em; font-family: 'Roboto Mono', monospace;
+        }
+        .study-interactive-entry__title { font-size: 1.15rem; font-weight: 800; margin: 0.15rem 0; color: var(--ink); }
+        .study-interactive-entry__copy { font-size: 0.86rem; color: var(--ink-muted); }
+
+        /* Botões Padrão Liquid Glass */
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            color: var(--ink); font-weight: 600; font-size: 0.85rem;
+            padding: 0.45rem 0.9rem; cursor: pointer; transition: all 0.15s ease;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.96);
+            border-color: var(--accent);
+            color: var(--accent-deep);
+        }
+        .glass-btn:disabled { opacity: 0.4; cursor: default; }
+        .glass-btn-primary {
+            background: var(--accent);
+            border: 1px solid var(--accent-deep);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            color: #fff; font-weight: 700;
+        }
+        .glass-btn-primary:hover:not(:disabled) {
+            background: var(--accent-deep);
+            color: #fff;
+        }
+
+        /* Acordeão e Quiz */
+        .sec-toggle-btn {
+            width: 100%; display: flex; align-items: center; justify-content: space-between;
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid var(--glass-border);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            padding: 0.9rem 1.25rem; cursor: pointer; font-weight: 700; font-size: 0.98rem;
+            color: var(--ink); margin-top: 1rem; transition: all 0.15s ease;
+        }
+        .sec-toggle-btn:hover { background: rgba(255, 255, 255, 0.9); border-color: var(--accent); }
+        .sec-toggle-btn.aberto {
+            background: rgba(224, 242, 254, 0.75);
+            border-color: rgba(2, 132, 199, 0.45);
+            color: var(--accent-deep);
+        }
+        .sec-corpo {
+            display: none;
+            border: 1px solid rgba(2, 132, 199, 0.35);
+            border-top: none;
+            padding: 1.25rem;
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(14px);
+        }
+
+        .ex-item {
+            border: 1px solid var(--glass-border);
+            margin-bottom: 0.85rem;
+            background: rgba(255, 255, 255, 0.85);
+        }
+        .ex-header {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 0.85rem 1.15rem;
+            background: rgba(241, 245, 249, 0.75);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+        }
+        .ex-num {
+            width: 26px; height: 26px; background: var(--accent); color: #fff;
+            font-size: 0.75rem; font-weight: 700; font-family: 'Roboto Mono', monospace;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .ex-tipo {
+            font-size: 0.65rem; font-weight: 700; padding: 0.2em 0.55em;
+            text-transform: uppercase; font-family: 'Roboto Mono', monospace;
+            border: 1px solid currentColor;
+        }
+        .ex-tipo-teorico { background: rgba(219, 234, 254, 0.7); color: #1d4ed8; }
+        .ex-tipo-pratico { background: rgba(220, 252, 231, 0.7); color: #15803d; }
+        .ex-tipo-desafio { background: rgba(254, 243, 199, 0.7); color: #b45309; }
+        .ex-body { padding: 0.9rem 1.15rem; font-size: 0.9rem; line-height: 1.6; color: #1e293b; }
+
+        .quiz-q {
+            border: 1px solid var(--glass-border);
+            padding: 1.15rem 1.25rem; margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.85);
+        }
+        .quiz-q.acertou { border-color: #16a34a; background: rgba(240, 253, 244, 0.9); }
+        .quiz-q.errou { border-color: #dc2626; background: rgba(254, 242, 242, 0.9); }
+        .quiz-pergunta { font-weight: 600; margin-bottom: 0.75rem; display: flex; gap: 0.65rem; align-items: flex-start; color: var(--ink); }
+        .quiz-num {
+            width: 26px; height: 26px; background: var(--accent); color: #fff;
+            font-size: 0.75rem; font-weight: 700; font-family: 'Roboto Mono', monospace;
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .quiz-opcao {
+            display: flex; align-items: center; gap: 0.6rem; cursor: pointer;
+            padding: 0.55rem 0.8rem; font-size: 0.88rem;
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            background: rgba(255, 255, 255, 0.9); margin-bottom: 0.45rem;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .quiz-opcao:hover { border-color: var(--accent); background: #f0f9ff; }
+        .quiz-opcao.correta { background: #dcfce7; border-color: #16a34a; color: #15803d; font-weight: 600; }
+        .quiz-opcao.errada { background: #fee2e2; border-color: #dc2626; color: #dc2626; }
+        .quiz-explicacao {
+            display: none; margin-top: 0.65rem; padding: 0.7rem 0.9rem;
+            background: rgba(224, 242, 254, 0.65); border-left: 3px solid var(--accent);
+            font-size: 0.85rem; color: #0c4a6e;
+        }
+        .quiz-submit {
+            background: var(--accent); color: #fff; border: 1px solid var(--accent-deep);
+            padding: 0.65rem 1.75rem; font-weight: 700; cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+        .quiz-submit:hover { background: var(--accent-deep); }
+        .quiz-resultado { display: none; padding: 0.9rem; text-align: center; font-weight: 700; margin-top: 0.85rem; }
+        .quiz-resultado.bom { background: #dcfce7; color: #15803d; border: 1px solid #16a34a; }
+        .quiz-resultado.medio { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+        .quiz-resultado.ruim { background: #fee2e2; color: #dc2626; border: 1px solid #ef4444; }
+
+        .study-nav-card {
+            display: block; background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-highlight);
+            padding: 1.15rem 1.25rem; text-decoration: none; color: var(--ink);
+            transition: border-color 0.2s, transform 0.2s; height: 100%;
+        }
+        .study-nav-card:hover { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-2px); }
+
+        /* Barra Lateral */
+        .side-list-item {
+            display: block; padding: 0.65rem 0.85rem;
+            border: 1px solid rgba(15, 23, 42, 0.1);
+            margin-bottom: 0.4rem; text-decoration: none; font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.65); color: var(--ink);
+        }
+        .side-list-item.active {
+            background: var(--accent); color: #fff; font-weight: 700; border-color: var(--accent-deep);
+        }
+        .side-list-item.disabled {
+            background: rgba(241, 245, 249, 0.55); color: #64748b;
+        }
+
+        /* =========================================================================
+           MODAL TELA CHEIA — TEMA LIQUID GLASS CLARO & CANTOS RETOS
+           ========================================================================= */
+        #aulaModal {
+            display: none; position: fixed; inset: 0; z-index: 99999;
+            background-color: #eaf2f8;
+            background-image:
+                radial-gradient(at 15% 12%, rgba(56, 189, 248, 0.25) 0px, transparent 50%),
+                radial-gradient(at 85% 20%, rgba(125, 211, 252, 0.28) 0px, transparent 48%),
+                radial-gradient(at 50% 90%, rgba(224, 242, 254, 0.6) 0px, transparent 55%),
+                linear-gradient(180deg, #f1f7fc 0%, #e1ecf5 100%);
+            flex-direction: column; width: 100vw; height: 100dvh; color: var(--ink);
+        }
+
+        /* Faixa 1 do Topo */
+        .rpg-topbar-row1 {
+            height: 60px;
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 1.25rem; flex-shrink: 0;
+        }
+        .rpg-brand-icon {
+            width: 38px; height: 38px;
+            background: rgba(2, 132, 199, 0.12);
+            border: 1px solid rgba(2, 132, 199, 0.35);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; color: var(--accent-deep);
+        }
+        .rpg-eyebrow {
+            font-family: 'Roboto Mono', monospace; font-size: 0.65rem; font-weight: 700;
+            color: var(--accent-deep); letter-spacing: 0.12em; text-transform: uppercase; display: block; line-height: 1.1;
+        }
+        .rpg-main-title { color: var(--ink); font-size: 0.98rem; font-weight: 800; margin: 0; }
+        .rpg-ctrl-group { display: flex; align-items: center; gap: 0.45rem; }
+        .rpg-btn-box {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            color: var(--ink); height: 34px; padding: 0 11px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-family: 'Roboto Mono', monospace; font-size: 0.8rem; font-weight: 700;
+            cursor: pointer; transition: all 0.15s;
+        }
+        .rpg-btn-box:hover:not(:disabled) { background: #fff; border-color: var(--accent); color: var(--accent-deep); }
+        .rpg-btn-box:disabled { opacity: 0.35; cursor: default; }
+        .rpg-zoom-box {
+            display: flex; align-items: center;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(15, 23, 42, 0.18); height: 34px; overflow: hidden;
+        }
+        .rpg-zoom-btn { background: none; border: none; color: var(--ink); width: 28px; height: 100%; font-weight: 700; cursor: pointer; }
+        .rpg-zoom-btn:hover { background: rgba(2, 132, 199, 0.1); color: var(--accent-deep); }
+        .rpg-zoom-val {
+            font-family: 'Roboto Mono', monospace; font-size: 0.76rem; font-weight: 700;
+            color: var(--accent-deep); padding: 0 8px;
+            border-left: 1px solid rgba(15, 23, 42, 0.14);
+            border-right: 1px solid rgba(15, 23, 42, 0.14);
+        }
+
+        /* Faixa 2 do Topo: Trilha de Progresso Liquid Glass */
+        .rpg-topbar-row2 {
+            height: 52px;
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 1.5rem; gap: 1.25rem; flex-shrink: 0;
+        }
+        .rpg-phase-label {
+            font-family: 'Roboto Mono', monospace; font-size: 0.73rem; font-weight: 700;
+            letter-spacing: 0.05em; color: #334155; white-space: nowrap; min-width: 250px;
+        }
+        .rpg-phase-label .f-num { color: var(--accent-deep); }
+        .rpg-track-wrapper {
+            flex: 1; position: relative; height: 36px; display: flex; align-items: center;
+            max-width: 680px; margin: 0 auto;
+        }
+        .rpg-track-bg {
+            position: absolute; left: 0; right: 0; height: 5px;
+            background: rgba(15, 23, 42, 0.14); top: 50%; transform: translateY(-50%);
+        }
+        .rpg-track-fill {
+            position: absolute; left: 0; height: 5px; width: 0%;
+            background: linear-gradient(90deg, #0284c7, #0ea5e9);
+            top: 50%; transform: translateY(-50%);
+            transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .rpg-nodes-list {
+            position: relative; z-index: 2; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .rpg-node {
+            width: 12px; height: 12px;
+            background: #fff; border: 2px solid #94a3b8;
+            cursor: pointer; transition: all 0.2s; padding: 0;
+        }
+        .rpg-node.completed { background: #f59e0b; border-color: #b45309; }
+        .rpg-node.current { width: 16px; height: 16px; background: var(--accent); border: 2px solid #0f172a; }
+
+        .minecraft-walker {
+            position: absolute; top: -14px; left: 0%;
+            transform: translateX(-50%);
+            z-index: 5; pointer-events: none;
+            transition: left 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.25));
+        }
+        .minecraft-walker.jumping svg { animation: mcJump 0.35s ease; }
+        @keyframes mcJump {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-9px) rotate(4deg); }
+        }
+
+        .rpg-stats-panel { display: flex; align-items: center; gap: 1rem; white-space: nowrap; }
+        .rpg-xp-wrap { display: flex; align-items: center; gap: 0.45rem; }
+        .rpg-xp-text { font-family: 'Roboto Mono', monospace; font-size: 0.72rem; font-weight: 700; color: var(--accent-deep); }
+        .rpg-xp-bar { width: 90px; height: 8px; background: rgba(15, 23, 42, 0.12); overflow: hidden; border: 1px solid rgba(15, 23, 42, 0.18); }
+        .rpg-xp-fill { height: 100%; width: 10%; background: var(--accent); transition: width 0.35s ease; }
+        .rpg-coin-pill { display: flex; align-items: center; gap: 0.35rem; font-family: 'Roboto Mono', monospace; font-size: 0.88rem; font-weight: 800; color: #b45309; }
+        .rpg-coin-icon {
+            width: 20px; height: 20px;
+            background: #f59e0b; border: 1px solid #b45309;
+            color: #fff; font-size: 0.72rem; font-weight: 900;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        /* Área dos Slides */
+        .slide-deck-container { flex: 1; display: flex; flex-direction: column; overflow-y: auto; padding: 1.75rem 1rem 2.25rem; }
+        .slide-card {
+            display: none; max-width: 960px; width: 100%; margin: 0 auto;
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(24px) saturate(185%);
+            -webkit-backdrop-filter: blur(24px) saturate(185%);
+            border: 1px solid rgba(15, 23, 42, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 16px 40px rgba(15, 23, 42, 0.08);
+            padding: 2rem; color: var(--ink);
+        }
+        .slide-card.active { display: block; animation: fadeIn 0.22s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .fase-badge {
+            display: inline-block;
+            background: rgba(2, 132, 199, 0.1);
+            color: var(--accent-deep);
+            border: 1px solid rgba(2, 132, 199, 0.32);
+            font-family: 'Roboto Mono', monospace; font-size: 0.73rem; font-weight: 700;
+            padding: 0.22rem 0.65rem; margin-bottom: 0.65rem;
+        }
+
+        .simulador-box {
+            background: rgba(248, 250, 252, 0.82);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            padding: 1.25rem; margin-top: 1rem;
+        }
+
+        .slide-nav-bar { max-width: 960px; width: 100%; margin: 1.25rem auto 0; display: flex; align-items: center; justify-content: space-between; }
+
+        /* Consoles e Blocos Internos Claros */
+        .console-box {
+            background: #f8fafc;
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            border-left: 3px solid var(--accent);
+            padding: 0.85rem 1rem; font-family: 'Roboto Mono', monospace; font-size: 0.8rem;
+            color: #0f172a; white-space: pre-wrap; line-height: 1.55;
+        }
+
+        .glass-subcard {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            padding: 0.9rem 1rem;
+        }
+
+        .url-bar-mock {
+            background: #ffffff;
+            border: 1px solid rgba(15, 23, 42, 0.22);
+            padding: 0.7rem 0.95rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem;
+            font-family: 'Roboto Mono', monospace; font-size: 0.92rem;
+        }
+        .url-part-btn {
+            border: 1px solid rgba(15, 23, 42, 0.15); padding: 0.25rem 0.5rem;
+            cursor: pointer; transition: all 0.15s; font-weight: 700;
+        }
+        .url-part-btn:hover, .url-part-btn.active { border-color: #0f172a; outline: 2px solid rgba(2, 132, 199, 0.35); }
+        .up-proto { color: #0369a1; background: #e0f2fe; }
+        .up-host  { color: #b45309; background: #fef3c7; }
+        .up-port  { color: #6d28d9; background: #ede9fe; }
+        .up-path  { color: #15803d; background: #dcfce7; }
+        .up-query { color: #be123c; background: #ffe4e6; }
+
+        /* Inspetor de Linhas HTTP */
+        .http-line-btn {
+            display: block; width: 100%; text-align: left;
+            background: #ffffff;
+            border: 1px solid rgba(15, 23, 42, 0.15);
+            border-left: 4px solid #94a3b8;
+            padding: 0.5rem 0.75rem; margin-bottom: 0.45rem; color: #0f172a;
+            font-family: 'Roboto Mono', monospace; font-size: 0.78rem; cursor: pointer; transition: all 0.15s;
+        }
+        .http-line-btn:hover, .http-line-btn.active {
+            background: #f0f9ff; border-color: var(--accent); border-left-color: var(--accent-deep);
+        }
+
+        /* Mini Browser Mock */
+        .mini-browser {
+            background: #ffffff; color: #0f172a;
+            border: 1px solid rgba(15, 23, 42, 0.22); overflow: hidden;
+        }
+        .mini-browser-top {
+            background: #f1f5f9; color: #334155; padding: 0.45rem 0.75rem;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.14);
+            font-family: 'Roboto Mono', monospace; font-size: 0.72rem;
+            display: flex; align-items: center; gap: 0.45rem;
+        }
+        .mb-sq { width: 9px; height: 9px; display: inline-block; }
+
+        /* Chat Stateless */
+        .chat-bubble {
+            padding: 0.6rem 0.85rem; font-size: 0.82rem; margin-bottom: 0.5rem; max-width: 88%;
+            border: 1px solid rgba(15, 23, 42, 0.12);
+        }
+        .chat-client { background: #e0f2fe; color: #0c4a6e; margin-left: auto; border-color: rgba(2, 132, 199, 0.35); }
+        .chat-server { background: #ffffff; color: #0f172a; }
+
+        /* DNS Pipeline */
+        .dns-step {
+            background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.15);
+            padding: 0.9rem; text-align: center; transition: all 0.25s; height: 100%;
+        }
+        .dns-step.lit {
+            border-color: var(--accent); border-width: 2px;
+            background: #f0f9ff; box-shadow: 0 6px 18px rgba(2, 132, 199, 0.14);
+        }
+
+        /* Status Code Pill */
+        .status-btn {
+            border: 1px solid rgba(15, 23, 42, 0.16); background: #ffffff; color: #0f172a;
+            padding: 0.52rem 0.75rem; font-family: 'Roboto Mono', monospace; font-size: 0.8rem;
+            font-weight: 700; cursor: pointer; transition: all 0.15s; text-align: left;
+        }
+        .status-btn:hover, .status-btn.active {
+            border-color: var(--accent); border-left: 4px solid var(--accent); background: #f0f9ff;
+        }
+
+        /* Performance Bars */
+        .perf-bar-bg { width: 100%; height: 26px; background: #e2e8f0; overflow: hidden; border: 1px solid rgba(15, 23, 42, 0.18); }
+        .perf-bar-fill { height: 100%; width: 0%; transition: width 0.5s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-family: 'Roboto Mono', monospace; font-size: 0.75rem; font-weight: 800; color: #fff; }
+
+        .finish-portal-box {
+            background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(224,242,254,0.85));
+            border: 1px solid rgba(2, 132, 199, 0.45);
+            box-shadow: inset 0 1px 0 #fff;
+            padding: 2rem; text-align: center;
+        }
+        .next-lesson-cta {
+            display: inline-flex; align-items: center; gap: 0.75rem;
+            background: var(--accent); border: 1px solid var(--accent-deep);
+            color: #fff; font-weight: 700; font-size: 0.98rem;
+            padding: 0.8rem 1.75rem; text-decoration: none;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+            transition: background 0.18s;
+        }
+        .next-lesson-cta:hover { background: var(--accent-deep); color: #fff; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar site-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html">Prof. Flávio<span class="brand-dot">.</span></a>
+        <a href="index.html" class="glass-btn"><i class="bi bi-grid"></i> Portal de Aulas</a>
+    </div>
+</nav>
+
+<div class="breadcrumb-section">
+    <div class="container">
+        <ol class="breadcrumb mb-0 small">
+            <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-dark fw-medium">Início</a></li>
+            <li class="breadcrumb-item"><a href="index.html#trilha-frontend" class="text-decoration-none text-dark fw-medium">Desenvolvimento Front-End</a></li>
+            <li class="breadcrumb-item active text-primary fw-semibold">Aula 01: Como a Internet Funciona (Web & HTTP)</li>
+        </ol>
+    </div>
+</div>
+
+<main class="container study-shell">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="study-hero-panel">
+                <span class="study-kicker"><i class="bi bi-globe2"></i> Front-End • Aula 01 (Completa)</span>
+                <h1>Como a Internet Funciona: A Web e o Protocolo HTTP</h1>
+                <p class="text-secondary mb-0">Uma jornada completa em 10 laboratórios interativos sobre o funcionamento da Web: DNS, Cliente-Servidor, URLs, formato ASCII e Stateless, Anatomia de Pedidos e Respostas HTTP, Métodos (GET, HEAD, POST, PUT, DELETE), Códigos de Status, Tipos MIME, Negociação de Conteúdo, Conexões Persistentes, Proxy e Cache.</p>
+
+                <div class="study-summary">
+                    <div class="study-summary-label">Resumo da Aula</div>
+                    <p class="mb-2">Antes de escrever interfaces em HTML, CSS e JavaScript, o desenvolvedor Front-End precisa dominar como os navegadores (<strong>Clientes HTTP</strong>) conversam com os <strong>Servidores Web</strong> (como Apache, Nginx e IIS). Essa comunicação acontece em texto puro (<strong>ASCII</strong>) por meio do protocolo <strong>HTTP</strong> (<em>HyperText Transfer Protocol</em>) sobre TCP, após o sistema de nomes (<strong>DNS</strong>) traduzir o domínio para um endereço IP.</p>
+                    <p class="mb-0">Nesta aula aprofundada, você vai explorar cada peça de um <strong>Pedido HTTP</strong> (método, URI, versão e cabeçalhos) e de uma <strong>Resposta HTTP</strong> (linha de status, tipo <strong>MIME</strong>, linha em branco e corpo), testar códigos como <code>200</code>, <code>304</code>, <code>401</code>, <code>403</code>, <code>404</code> e <code>500</code>, e ver na prática como <strong>Conexões Persistentes</strong>, <strong>Web Caches</strong> e <strong>Proxies</strong> aceleram o carregamento dos sites.</p>
+                </div>
+
+                <div class="study-meta-list">
+                    <span><i class="bi bi-layers text-primary"></i> 11 Fases (10 Laboratórios + Portal)</span>
+                    <span><i class="bi bi-hdd-network text-primary"></i> Simuladores de DNS, HTTP, MIME & Cache</span>
+                    <span><i class="bi bi-check2-square text-primary"></i> Quiz Completo (8 Questões)</span>
+                </div>
+            </section>
+
+            <section class="study-section-card" id="conteudo-estudo">
+                <h2 class="h5 fw-bold mb-1">A Jornada do Front-End — Aula 01</h2>
+                <p class="small text-secondary mb-2">Clique abaixo para abrir a aula interativa em tela cheia com 10 estações práticas de simulação visual.</p>
+
+                <div class="study-interactive-entry" onclick="abrirModalAula()" role="button" tabindex="0">
+                    <div class="study-interactive-entry__icon"><i class="bi bi-globe2"></i></div>
+                    <div class="flex-grow-1">
+                        <div class="study-interactive-entry__eyebrow">Front-End • 10 Laboratórios Interativos</div>
+                        <div class="study-interactive-entry__title">Por Dentro da Web: Do DNS ao Protocolo HTTP Completo</div>
+                        <div class="study-interactive-entry__copy">Explore DNS, URLs, Stateless, Pedido/Resposta, Métodos CRUD, Status, MIME, Negociação e Cache.</div>
+                    </div>
+                    <i class="bi bi-box-arrow-up-right fs-4 text-primary"></i>
+                </div>
+
+                <!-- Atividades Práticas com Múltiplas Abas (Baseadas no PDF) -->
+                <button class="sec-toggle-btn aberto" onclick="toggleSecao('secao-exercicios', this)">
+                    <span><i class="bi bi-terminal me-2 text-primary"></i> Atividades Práticas com Múltiplas Abas (Baseadas no PDF)</span>
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+                <div id="secao-exercicios" class="sec-corpo" style="display: block;">
+                    <style>
+                        .lab-tabs-bar {
+                            display: flex; flex-wrap: wrap; gap: 0.4rem;
+                            border-bottom: 1px solid rgba(15, 23, 42, 0.16);
+                            padding-bottom: 0.65rem; margin-bottom: 1rem;
+                        }
+                        .lab-tab-btn {
+                            background: rgba(255, 255, 255, 0.72);
+                            border: 1px solid rgba(15, 23, 42, 0.16);
+                            color: #1e293b; font-family: 'Roboto Mono', monospace;
+                            font-size: 0.76rem; font-weight: 700;
+                            padding: 0.42rem 0.75rem; cursor: pointer;
+                            transition: all 0.15s ease;
+                        }
+                        .lab-tab-btn:hover { background: #fff; border-color: var(--accent); color: var(--accent-deep); }
+                        .lab-tab-btn.active {
+                            background: var(--accent); border-color: var(--accent-deep); color: #fff;
+                        }
+                        .lab-tab-panel { display: none; }
+                        .lab-tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+                        .mini-lab-box {
+                            background: rgba(248, 250, 252, 0.88);
+                            border: 1px solid rgba(15, 23, 42, 0.15);
+                            border-left: 4px solid var(--accent);
+                            padding: 1rem 1.15rem; margin-top: 0.85rem;
+                        }
+                        .status-chip-test {
+                            background: #fff; border: 1px solid rgba(15, 23, 42, 0.18);
+                            padding: 0.35rem 0.65rem; font-family: 'Roboto Mono', monospace;
+                            font-size: 0.76rem; font-weight: 700; cursor: pointer;
+                        }
+                        .status-chip-test:hover, .status-chip-test.selected {
+                            background: #e0f2fe; border-color: var(--accent); color: var(--accent-deep);
+                        }
+                    </style>
+
+                    <div class="lab-tabs-bar" role="tablist">
+                        <button class="lab-tab-btn active" id="tabBtn1" onclick="ativarAbaAtividade(1)">01. Pedido HTTP</button>
+                        <button class="lab-tab-btn" id="tabBtn2" onclick="ativarAbaAtividade(2)">02. Métodos &amp; URI</button>
+                        <button class="lab-tab-btn" id="tabBtn3" onclick="ativarAbaAtividade(3)">03. Resposta &amp; Status</button>
+                        <button class="lab-tab-btn" id="tabBtn4" onclick="ativarAbaAtividade(4)">04. Tipos MIME</button>
+                        <button class="lab-tab-btn" id="tabBtn5" onclick="ativarAbaAtividade(5)">05. DevTools (F12)</button>
+                    </div>
+
+                    <!-- ABA 1: PEDIDO HTTP (SLIDES 9, 10, 14, 18 DO PDF) -->
+                    <div class="lab-tab-panel active" id="tabPanel1">
+                        <div class="ex-item mb-0">
+                            <div class="ex-header">
+                                <span class="ex-num">1</span>
+                                <span class="ex-tipo ex-tipo-pratico">Montagem de Pedido</span>
+                                <h4 class="h6 mb-0 fw-bold">Construindo um Pedido HTTP Completo (ASCII)</h4>
+                            </div>
+                            <div class="ex-body">
+                                <p class="mb-2">No material de HTTP, o pedido é enviado em texto puro (ASCII) e contém <strong>4 partes básicas</strong>: <strong>Método</strong>, <strong>URI</strong> (sem o endereço do servidor), <strong>Versão</strong> e <strong>Informações Adicionais</strong> (como <code>User-Agent</code>, <code>Accept</code>, <code>Accept-Charset</code>, <code>Accept-Encoding</code> e <code>Accept-Language</code>).</p>
+                                <p class="mb-2"><strong>Tarefa:</strong> Escolha o método, o recurso e o idioma desejado abaixo para montar um pedido HTTP válido no estilo do PDF:</p>
+
+                                <div class="row g-2 mb-2">
+                                    <div class="col-sm-4">
+                                        <label class="small fw-bold font-monospace">Método</label>
+                                        <select class="form-select form-select-sm bg-white" id="montMetodo" onchange="atualizarMontadorPedido()">
+                                            <option value="GET">GET (retorna o objeto)</option>
+                                            <option value="HEAD">HEAD (só metadados)</option>
+                                            <option value="POST">POST (envia dados/script)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <label class="small fw-bold font-monospace">URI (sem host)</label>
+                                        <select class="form-select form-select-sm bg-white" id="montUri" onchange="atualizarMontadorPedido()">
+                                            <option value="/internet/index.html">/internet/index.html</option>
+                                            <option value="/elias/fundresd">/elias/fundresd</option>
+                                            <option value="/someDept/pic.gif">/someDept/pic.gif</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <label class="small fw-bold font-monospace">Accept-Language</label>
+                                        <select class="form-select form-select-sm bg-white" id="montLang" onchange="atualizarMontadorPedido()">
+                                            <option value="pt-BR, pt">pt-BR, pt</option>
+                                            <option value="en">en</option>
+                                            <option value="es">es</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="console-box" id="montadorPedidoSaida"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 2: MÉTODOS & URI/URL (SLIDES 11-17 DO PDF) -->
+                    <div class="lab-tab-panel" id="tabPanel2">
+                        <div class="ex-item mb-0">
+                            <div class="ex-header">
+                                <span class="ex-num">2</span>
+                                <span class="ex-tipo ex-tipo-teorico">Métodos &amp; URL</span>
+                                <h4 class="h6 mb-0 fw-bold">Associando Métodos HTTP (GET, HEAD, POST, PUT, DELETE) e URLs</h4>
+                            </div>
+                            <div class="ex-body">
+                                <p class="mb-2">Conforme os slides de <em>Pedido HTTP - Método</em> e <em>URI / URL</em> (<code>URL = protocolo + nome de domínio + caminho para informação</code>), identifique qual ação se aplica a cada caso:</p>
+                                <ul class="mb-3">
+                                    <li><strong>GET:</strong> retorna o objeto requisitado pelo navegador.</li>
+                                    <li><strong>HEAD:</strong> retorna somente informações sobre o objeto (tamanho, data de criação etc.), sem o conteúdo.</li>
+                                    <li><strong>POST:</strong> envia informações para o servidor Web (muito usado por scripts/formulários).</li>
+                                    <li><strong>PUT:</strong> envia uma cópia de um objeto/informação para ser armazenada no servidor Web.</li>
+                                    <li><strong>DELETE:</strong> apaga um objeto armazenado no servidor Web.</li>
+                                </ul>
+
+                                <div class="mini-lab-box">
+                                    <div class="small fw-bold font-monospace text-primary mb-2">Verificador Rápido de Cenário:</div>
+                                    <div class="d-flex flex-wrap gap-2 mb-2">
+                                        <button class="status-chip-test selected" id="mChip1" onclick="testarCenarioMetodo(1)">Cenário A: Só checar tamanho do arquivo</button>
+                                        <button class="status-chip-test" id="mChip2" onclick="testarCenarioMetodo(2)">Cenário B: Enviar dados de script</button>
+                                        <button class="status-chip-test" id="mChip3" onclick="testarCenarioMetodo(3)">Cenário C: Apagar objeto no servidor</button>
+                                        <button class="status-chip-test" id="mChip4" onclick="testarCenarioMetodo(4)">Cenário D: Armazenar cópia no servidor</button>
+                                    </div>
+                                    <div class="small text-dark" id="cenarioMetodoResposta"><strong>Resposta: HEAD</strong> — Retorna apenas metadados (como tamanho e data de criação) sem baixar o objeto inteiro.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 3: RESPOSTA HTTP & CÓDIGOS DE STATUS (SLIDES 19-24, 30 DO PDF) -->
+                    <div class="lab-tab-panel" id="tabPanel3">
+                        <div class="ex-item mb-0">
+                            <div class="ex-header">
+                                <span class="ex-num">3</span>
+                                <span class="ex-tipo ex-tipo-desafio">Diagnóstico de Status</span>
+                                <h4 class="h6 mb-0 fw-bold">Estrutura da Resposta HTTP e Códigos de Status (200, 401, 403, 404, 500)</h4>
+                            </div>
+                            <div class="ex-body">
+                                <p class="mb-2">Uma resposta HTTP traz <strong>Linha de Status</strong> (versão + código + frase), <strong>Descrição da Informação / Metainformação (MIME, tamanho, última modificação)</strong> e, após uma <strong>linha em branco</strong>, <strong>a informação requisitada</strong> (em formato ASCII).</p>
+                                <p class="mb-2"><strong>Atividade de Diagnóstico:</strong> Clique em cada código de status estudado no PDF para conferir seu significado e causa comum:</p>
+
+                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                    <button class="status-chip-test selected" id="sChip200" onclick="testarStatusAtividade(200)">200 (Document follows)</button>
+                                    <button class="status-chip-test" id="sChip401" onclick="testarStatusAtividade(401)">401 (Unauthorized)</button>
+                                    <button class="status-chip-test" id="sChip403" onclick="testarStatusAtividade(403)">403 (Forbidden)</button>
+                                    <button class="status-chip-test" id="sChip404" onclick="testarStatusAtividade(404)">404 (Not found)</button>
+                                    <button class="status-chip-test" id="sChip500" onclick="testarStatusAtividade(500)">500 (Server Error)</button>
+                                </div>
+
+                                <div class="mini-lab-box" id="statusAtividadeBox">
+                                    <strong class="text-success font-monospace">200 (Document follows):</strong> Pedido bem-sucedido; a informação requisitada será retornada no corpo da resposta após a linha em branco.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 4: TIPOS MIME (SLIDES 25-28 DO PDF) -->
+                    <div class="lab-tab-panel" id="tabPanel4">
+                        <div class="ex-item mb-0">
+                            <div class="ex-header">
+                                <span class="ex-num">4</span>
+                                <span class="ex-tipo ex-tipo-pratico">Tabela MIME</span>
+                                <h4 class="h6 mb-0 fw-bold">Relacionando Extensões de Arquivo aos Tipos MIME do PDF</h4>
+                            </div>
+                            <div class="ex-body">
+                                <p class="mb-2">Ao receber o pedido, o servidor Web checa a extensão do arquivo e consulta a tabela <strong>MIME</strong> (<em>Multi Purpose Mail Extensions</em>) para informar ao browser o <code>Content-type</code> correto.</p>
+                                <p class="mb-2"><strong>Atividade:</strong> Selecione uma extensão do PDF para ver o tipo MIME correspondente e como o navegador trata o conteúdo:</p>
+
+                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                    <button class="status-chip-test selected" id="mimeChipHtml" onclick="testarMimeAtividade('html')">.html / .htm</button>
+                                    <button class="status-chip-test" id="mimeChipTxt" onclick="testarMimeAtividade('txt')">.txt (ASCII)</button>
+                                    <button class="status-chip-test" id="mimeChipZip" onclick="testarMimeAtividade('zip')">.zip</button>
+                                    <button class="status-chip-test" id="mimeChipGif" onclick="testarMimeAtividade('gif')">.gif</button>
+                                    <button class="status-chip-test" id="mimeChipJpg" onclick="testarMimeAtividade('jpg')">.jpeg / .jpg</button>
+                                </div>
+
+                                <div class="mini-lab-box" id="mimeAtividadeBox">
+                                    <strong class="text-primary font-monospace">text/html</strong> — Documento no formato HTML, o padrão para páginas e documentos Web.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 5: PRÁTICA REAL NO NAVEGADOR (DEVTOOLS F12) -->
+                    <div class="lab-tab-panel" id="tabPanel5">
+                        <div class="ex-item mb-0">
+                            <div class="ex-header">
+                                <span class="ex-num">5</span>
+                                <span class="ex-tipo ex-tipo-desafio">Prática Real (F12)</span>
+                                <h4 class="h6 mb-0 fw-bold">Inspecionando Pedidos e Respostas HTTP em um Site Real</h4>
+                            </div>
+                            <div class="ex-body">
+                                <p class="mb-2">Embora o pedido e a resposta HTTP sejam transparentes para quem apenas usa o browser, você pode observá-los no dia a dia:</p>
+                                <ol class="mb-0">
+                                    <li>Abra uma página Web no navegador e pressione <code>F12</code> → aba <strong>Network (Rede)</strong>.</li>
+                                    <li>Recarregue a página (<code>F5</code>) e clique no documento principal.</li>
+                                    <li>Compare o que você vê na aba <strong>Headers</strong> com os slides do PDF: método (<code>GET</code>), código de status (ex: <code>200</code>), <code>User-Agent</code>, <code>Accept-Language</code>, <code>Content-Type</code> e <code>Content-Length</code>.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                    <script>
+                        function ativarAbaAtividade(num) {
+                            for (var i = 1; i <= 5; i++) {
+                                document.getElementById('tabBtn' + i).classList.toggle('active', i === num);
+                                document.getElementById('tabPanel' + i).classList.toggle('active', i === num);
+                            }
+                        }
+
+                        function atualizarMontadorPedido() {
+                            var met = document.getElementById('montMetodo').value;
+                            var uri = document.getElementById('montUri').value;
+                            var lang = document.getElementById('montLang').value;
+                            var txt = met + ' ' + uri + ' HTTP/1.1\n' +
+                                      'User-Agent: Mozilla/5.0 (Front-End Lab)\n' +
+                                      'Accept: text/html, image/gif, image/jpeg, image/png, */*\n' +
+                                      'Accept-Charset: utf-8, iso-8859-1, *\n' +
+                                      'Accept-Encoding: gzip\n' +
+                                      'Accept-Language: ' + lang;
+                            document.getElementById('montadorPedidoSaida').textContent = txt;
+                        }
+
+                        function testarCenarioMetodo(c) {
+                            for (var i = 1; i <= 4; i++) {
+                                document.getElementById('mChip' + i).classList.toggle('selected', i === c);
+                            }
+                            var res = {
+                                1: '<strong>Resposta: HEAD</strong> — Retorna somente informações sobre o objeto (como tamanho e data de criação), sem retornar o objeto em si.',
+                                2: '<strong>Resposta: POST</strong> — Envia informações para o servidor Web; método utilizado por scripts.',
+                                3: '<strong>Resposta: DELETE</strong> — Apaga um objeto armazenado no servidor Web.',
+                                4: '<strong>Resposta: PUT</strong> — Envia uma cópia de um objeto/informação para ser armazenada num servidor Web.'
+                            };
+                            document.getElementById('cenarioMetodoResposta').innerHTML = res[c];
+                        }
+
+                        function testarStatusAtividade(cod) {
+                            [200, 401, 403, 404, 500].forEach(function(x) {
+                                document.getElementById('sChip' + x).classList.toggle('selected', x === cod);
+                            });
+                            var info = {
+                                200: '<strong class="text-success font-monospace">200 (Document follows):</strong> Pedido bem-sucedido. A informação requisitada será retornada.',
+                                401: '<strong class="text-warning font-monospace">401 (Unauthorized):</strong> A informação requisitada é de acesso restrito, sendo necessário se autenticar.',
+                                403: '<strong class="text-warning font-monospace">403 (Forbidden):</strong> Acesso proibido.',
+                                404: '<strong class="text-danger font-monospace">404 (Not found):</strong> A informação requisitada não foi encontrada ou teve permissão de acesso negada; muito frequente na Internet por erro de digitação de URL.',
+                                500: '<strong class="text-danger font-monospace">500 (Server Error):</strong> Erro no servidor Web; comum quando da execução de scripts.'
+                            };
+                            document.getElementById('statusAtividadeBox').innerHTML = info[cod];
+                        }
+
+                        function testarMimeAtividade(k) {
+                            ['html', 'txt', 'zip', 'gif', 'jpg'].forEach(function(x) {
+                                var cap = x.charAt(0).toUpperCase() + x.slice(1);
+                                document.getElementById('mimeChip' + cap).classList.toggle('selected', x === k);
+                            });
+                            var m = {
+                                html: '<strong class="text-primary font-monospace">text/html</strong> — Documento no formato HTML, o padrão para documentos Web.',
+                                txt:  '<strong class="text-primary font-monospace">text/plain</strong> — Arquivo no formato texto (ASCII).',
+                                zip:  '<strong class="text-primary font-monospace">application/zip</strong> — Arquivo compactado.',
+                                gif:  '<strong class="text-primary font-monospace">image/gif</strong> — Imagem codificada no formato GIF.',
+                                jpg:  '<strong class="text-primary font-monospace">image/jpeg</strong> — Imagem codificada no formato JPEG.'
+                            };
+                            document.getElementById('mimeAtividadeBox').innerHTML = m[k];
+                        }
+
+                        atualizarMontadorPedido();
+                    </script>
+                </div>
+
+                <!-- Quiz -->
+                <button class="sec-toggle-btn" onclick="toggleSecao('secao-quiz', this)">
+                    <span><i class="bi bi-patch-question me-2 text-primary"></i> Quiz Completo de Validação (8 Questões)</span>
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+                <div id="secao-quiz" class="sec-corpo">
+                    <div class="quiz-q" data-index="1">
+                        <div class="quiz-pergunta"><span class="quiz-num">1</span><span>Antes de o navegador enviar um pedido HTTP para <code>www.inf.ufpr.br</code>, o que precisa acontecer para localizar o servidor Web na rede?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q1" data-correct="true"> <span>A resolução do nome de domínio (via DNS) para descobrir o <strong>endereço IP</strong> do servidor.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q1" data-correct="false"> <span>O navegador precisa baixar todo o banco de dados da Internet.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q1" data-correct="false"> <span>O usuário precisa digitar o código HTML inteiro na barra de endereços.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> Servidores não são localizados diretamente pelo nome amigável; o DNS traduz o host para um endereço IP.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="2">
+                        <div class="quiz-pergunta"><span class="quiz-num">2</span><span>Quais são as <strong>quatro partes básicas</strong> de um Pedido (Requisição) HTTP?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q2" data-correct="false"> <span>Cor de fundo, fonte, margem e rodapé.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q2" data-correct="true"> <span>Método, URI (recurso solicitado), Versão do protocolo HTTP e Informações Adicionais (cabeçalhos).</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q2" data-correct="false"> <span>Apenas o código 200 e o arquivo de imagem.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> Exemplo: <code>GET /internet/index.html HTTP/1.1</code> seguido pelos cabeçalhos como <code>User-Agent</code> e <code>Accept-Language</code>.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="3">
+                        <div class="quiz-pergunta"><span class="quiz-num">3</span><span>Qual método HTTP solicita ao servidor <strong>apenas os metadados/cabeçalhos</strong> (como tamanho e data de modificação), sem baixar o corpo do arquivo?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q3" data-correct="false"> <span><code>POST</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q3" data-correct="true"> <span><code>HEAD</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q3" data-correct="false"> <span><code>DELETE</code></span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> O método <code>HEAD</code> funciona como um <code>GET</code> sem corpo, ideal para checar tamanho ou data de atualização economizando banda.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="4">
+                        <div class="quiz-pergunta"><span class="quiz-num">4</span><span>O que significa dizer que o protocolo HTTP é <strong>Stateless</strong> (sem estado)?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q4" data-correct="true"> <span>Cada requisição é autocontida e o servidor não mantém memória automática das requisições anteriores.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q4" data-correct="false"> <span>Que o servidor nunca responde a páginas HTML5.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q4" data-correct="false"> <span>Que o protocolo só transmite arquivos compactados em ZIP.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> Por ser stateless, toda informação necessária (como idioma aceito ou credenciais) precisa ir nos cabeçalhos de cada pedido.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="5">
+                        <div class="quiz-pergunta"><span class="quiz-num">5</span><span>Na resposta HTTP, o que separa obrigatoriamente o <strong>Cabeçalho (Headers)</strong> do <strong>Corpo (Body)</strong> com o conteúdo da página?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q5" data-correct="false"> <span>Uma tag <code>&lt;br&gt;</code> em negrito.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q5" data-correct="true"> <span>Uma <strong>linha em branco</strong>.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q5" data-correct="false"> <span>Um ponto e vírgula seguido de 404.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> O formato do PDU HTTP define linhas de texto para o cabeçalho, exatamente 1 linha em branco e, logo após, o conteúdo transferido.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="6">
+                        <div class="quiz-pergunta"><span class="quiz-num">6</span><span>Qual é a função do cabeçalho <code>Content-Type</code> (Tipo <strong>MIME</strong>) enviado na resposta do servidor?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q6" data-correct="true"> <span>Informar ao navegador qual é o tipo do documento retornado (ex: <code>text/html</code>, <code>image/jpeg</code>) para que ele saiba como exibi-lo.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q6" data-correct="false"> <span>Criptografar a senha do Wi-Fi do usuário.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q6" data-correct="false"> <span>Definir a velocidade máxima do processador do servidor.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> O servidor consulta a extensão do arquivo na tabela MIME e envia o <code>Content-Type</code> adequado para o browser renderizar ou baixar o arquivo.</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="7">
+                        <div class="quiz-pergunta"><span class="quiz-num">7</span><span>Um usuário tenta abrir uma área restrita sem fazer login e recebe um erro. Depois, um script falha dentro do servidor. Quais códigos de status correspondem, respectivamente, a esses dois casos?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q7" data-correct="false"> <span><code>200</code> e <code>404</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q7" data-correct="true"> <span><code>401 (Unauthorized)</code> e <code>500 (Server Error)</code></span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q7" data-correct="false"> <span><code>404</code> e <code>200</code></span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> <code>401</code> indica falta de autenticação; <code>500</code> indica erro interno no servidor (comum em falhas de scripts).</div>
+                    </div>
+
+                    <div class="quiz-q" data-index="8">
+                        <div class="quiz-pergunta"><span class="quiz-num">8</span><span>Por que o cabeçalho condicional <code>If-Modified-Since</code> trabalha junto com o <strong>Web Cache</strong>?</span></div>
+                        <label class="quiz-opcao"><input type="radio" name="q8" data-correct="true"> <span>Para que o servidor só reenvie a página se ela tiver sido alterada após a data informada, evitando tráfego desnecessário e páginas obsoletas (<em>stale</em>).</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q8" data-correct="false"> <span>Para apagar automaticamente o navegador do usuário após 7 dias.</span></label>
+                        <label class="quiz-opcao"><input type="radio" name="q8" data-correct="false"> <span>Para obrigar o site a abrir 10 conexões TCP separadas por imagem.</span></label>
+                        <div class="quiz-explicacao"><strong>Correto!</strong> Se nada mudou desde a data do cache, o servidor economiza banda e o browser exibe a cópia local instantaneamente.</div>
+                    </div>
+
+                    <button class="quiz-submit" onclick="verificarQuiz()">Verificar Respostas</button>
+                    <div id="quiz-resultado-geral" class="quiz-resultado"></div>
+                </div>
+            </section>
+
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <a href="index.html#trilha-frontend" class="study-nav-card">
+                        <span class="small text-muted d-block"><i class="bi bi-arrow-left"></i> Voltar ao Portal</span>
+                        <strong>Divisão Desenvolvimento Front-End</strong>
+                    </a>
+                </div>
+                <div class="col-sm-6">
+                    <a href="aula-05.html" class="study-nav-card text-sm-end">
+                        <span class="small text-muted d-block">Conexão Prática <i class="bi bi-arrow-right"></i></span>
+                        <strong>Página Web: Do Zero à Primeira Interação</strong>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <section class="study-sidecard">
+                <h3 class="h6 fw-bold mb-1 text-primary"><i class="bi bi-layers-fill me-1"></i> Componente: Front-End</h3>
+                <p class="small text-secondary mb-3">Fundamentos da Web e construção de interfaces.</p>
+                <div class="mb-3">
+                    <a href="frontend-aula-01.html" class="side-list-item active">
+                        01. Como a Internet Funciona (Web & HTTP)
+                    </a>
+                    <span class="side-list-item disabled">02. Estrutura HTML5 Semântica (Em breve)</span>
+                    <span class="side-list-item disabled">03. Estilização com CSS3 & Flexbox (Em breve)</span>
+                </div>
+                <a href="index.html" class="glass-btn w-100 justify-content-center">
+                    <i class="bi bi-grid"></i> Ver Todas as Divisões
+                </a>
+            </section>
+
+            <section class="study-sidecard">
+                <h3 class="h6 fw-bold mb-2"><i class="bi bi-list-check text-primary me-1"></i> Roteiro das 10 Estações</h3>
+                <ol class="small text-secondary ps-3 mb-0" style="line-height: 1.75;">
+                    <li>Cliente-Servidor & Resolução DNS</li>
+                    <li>Anatomia da URL (Absoluta vs Relativa)</li>
+                    <li>HTTP em ASCII & Arquitetura Stateless</li>
+                    <li>As 4 Partes do Pedido HTTP</li>
+                    <li>Métodos HTTP (GET, HEAD, POST, PUT, DELETE)</li>
+                    <li>Anatomia da Resposta HTTP</li>
+                    <li>Códigos de Status (200, 304, 401, 403, 404, 500)</li>
+                    <li>Tipos MIME & Sabotagem de Content-Type</li>
+                    <li>Negociação de Conteúdo & If-Modified-Since</li>
+                    <li>TCP Persistente, Web Cache & Proxy</li>
+                </ol>
+            </section>
+        </div>
+    </div>
+</main>
+
+<!-- =========================================================================
+     MODAL TELA CHEIA — TEMA LIQUID GLASS CLARO & CANTOS RETOS
+     ========================================================================= -->
+<div id="aulaModal">
+    
+    <!-- FAIXA 1 DO TOPO -->
+    <div class="rpg-topbar-row1">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rpg-brand-icon"><i class="bi bi-globe2"></i></div>
+            <div>
+                <span class="rpg-eyebrow">FRONT-END • AULA INTERATIVA COMPLETA</span>
+                <h3 class="rpg-main-title">Como a Internet Funciona — A Web e o Protocolo HTTP</h3>
+            </div>
+        </div>
+
+        <div class="rpg-ctrl-group">
+            <button class="rpg-btn-box" id="topBtnPrev" onclick="mudarSlide(-1)" disabled title="Fase Anterior">◀</button>
+            <span class="font-monospace small fw-bold text-dark px-2" id="topSlideCount">1 / 11</span>
+            <button class="rpg-btn-box" id="topBtnNext" onclick="mudarSlide(1)" title="Próxima Fase">▶</button>
+
+            <div class="rpg-zoom-box ms-2 d-none d-sm-flex">
+                <button class="rpg-zoom-btn" onclick="aulaFonte(-1)" title="Diminuir fonte">−</button>
+                <span class="rpg-zoom-val" id="aulaFonteVal">100%</span>
+                <button class="rpg-zoom-btn" onclick="aulaFonte(1)" title="Aumentar fonte">+</button>
+            </div>
+
+            <button class="rpg-btn-box ms-1" onclick="aulaModalFS()" title="Tela Cheia"><i class="bi bi-fullscreen" id="iconeFS"></i></button>
+            <button class="rpg-btn-box ms-1 text-danger border-danger" onclick="fecharModalAula()" title="Fechar"><i class="bi bi-x-lg"></i></button>
+        </div>
+    </div>
+
+    <!-- FAIXA 2 DO TOPO: TRILHA COM 11 NÓS + PERSONAGEM VOXEL + XP + MOEDAS -->
+    <div class="rpg-topbar-row2">
+        <div class="rpg-phase-label">
+            FASE <span class="f-num" id="rpgPhaseNum">01</span> · <span id="rpgPhaseName">CLIENTE, SERVIDOR & DNS</span>
+        </div>
+
+        <div class="rpg-track-wrapper">
+            <div class="rpg-track-bg"></div>
+            <div class="rpg-track-fill" id="rpgTrackFill"></div>
+
+            <!-- Personagem Voxel -->
+            <div class="minecraft-walker" id="mcWalker">
+                <svg width="26" height="30" viewBox="0 0 12 14" xmlns="http://www.w3.org/2000/svg" style="shape-rendering: crispEdges;">
+                    <rect x="3" y="0" width="6" height="2" fill="#f59e0b"/>
+                    <rect x="3" y="2" width="6" height="3" fill="#0284c7"/>
+                    <rect x="4" y="3" width="1" height="1" fill="#ffffff"/>
+                    <rect x="7" y="3" width="1" height="1" fill="#ffffff"/>
+                    <rect x="3" y="5" width="6" height="4" fill="#0369a1"/>
+                    <rect x="9" y="4" width="1" height="5" fill="#f59e0b"/>
+                    <rect x="4" y="9" width="1.5" height="4" fill="#0f172a"/>
+                    <rect x="6.5" y="9" width="1.5" height="4" fill="#0f172a"/>
+                </svg>
+            </div>
+
+            <div class="rpg-nodes-list" id="rpgNodesList">
+                <button class="rpg-node current" onclick="irParaSlide(0)" title="01. Cliente-Servidor & DNS"></button>
+                <button class="rpg-node" onclick="irParaSlide(1)" title="02. Anatomia da URL"></button>
+                <button class="rpg-node" onclick="irParaSlide(2)" title="03. HTTP ASCII & Stateless"></button>
+                <button class="rpg-node" onclick="irParaSlide(3)" title="04. Anatomia do Pedido HTTP"></button>
+                <button class="rpg-node" onclick="irParaSlide(4)" title="05. Métodos HTTP"></button>
+                <button class="rpg-node" onclick="irParaSlide(5)" title="06. Anatomia da Resposta HTTP"></button>
+                <button class="rpg-node" onclick="irParaSlide(6)" title="07. Códigos de Status"></button>
+                <button class="rpg-node" onclick="irParaSlide(7)" title="08. Tipos MIME"></button>
+                <button class="rpg-node" onclick="irParaSlide(8)" title="09. Negociação & Condicionais"></button>
+                <button class="rpg-node" onclick="irParaSlide(9)" title="10. TCP Persistente, Cache & Proxy"></button>
+                <button class="rpg-node" onclick="irParaSlide(10)" title="11. Portal Final"></button>
+            </div>
+        </div>
+
+        <div class="rpg-stats-panel">
+            <div class="rpg-xp-wrap d-none d-md-flex">
+                <span class="rpg-xp-text">XP</span>
+                <div class="rpg-xp-bar">
+                    <div class="rpg-xp-fill" id="rpgXpFill"></div>
+                </div>
+            </div>
+            <div class="rpg-coin-pill">
+                <span class="rpg-coin-icon">$</span>
+                <span id="rpgCoinVal">20</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÁREA DOS SLIDES -->
+    <div class="slide-deck-container" id="slideDeckArea">
+
+        <!-- =========================================================
+             FASE 01: CLIENTE-SERVIDOR & RESOLUÇÃO DNS
+             ========================================================= -->
+        <div class="slide-card active" data-title="CLIENTE, SERVIDOR & DNS">
+            <span class="fase-badge">FASE 01 DE 11 • A ARQUITETURA DA WEB</span>
+            <h2 class="h3 fw-bold mb-2">Cliente (Browser), Servidor Web e Resolução DNS</h2>
+            <p class="small text-secondary">A Web é um conjunto de documentos interligados (hipertexto). O <strong>Cliente HTTP</strong> é o navegador (Chrome, Firefox, Edge), e o <strong>Servidor HTTP</strong> é o computador com software servidor (Apache, Nginx, Microsoft IIS). Mas atenção: <strong>o servidor não é localizado pelo nome de domínio</strong> — primeiro o DNS descobre o endereço IP!</p>
+
+            <div class="simulador-box">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <span class="small fw-bold text-primary">Simulador de Resolução DNS — escolha um domínio:</span>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="glass-btn glass-btn-primary btn-sm" onclick="simularDNS('ufpr')">www.inf.ufpr.br</button>
+                        <button class="glass-btn btn-sm" onclick="simularDNS('pr')">www.escola.pr.gov.br</button>
+                        <button class="glass-btn btn-sm" onclick="simularDNS('shop')">loja.meusite.com</button>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="dns-step" id="dnsStep1">
+                            <div class="fs-3 mb-1">💻</div>
+                            <div class="fw-bold small text-primary">1. Cliente (Browser)</div>
+                            <div class="font-monospace small text-dark fw-semibold mt-1" id="dnsDomainTxt">Aguardando...</div>
+                            <div class="small text-secondary mt-1" style="font-size:0.75rem;">Usuário digita o domínio amigável.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="dns-step" id="dnsStep2">
+                            <div class="fs-3 mb-1">📖</div>
+                            <div class="fw-bold small text-warning">2. Servidor DNS</div>
+                            <div class="font-monospace small text-dark fw-semibold mt-1" id="dnsIpTxt">Traduz Nome → IP</div>
+                            <div class="small text-secondary mt-1" style="font-size:0.75rem;">Agenda telefônica da Internet.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="dns-step" id="dnsStep3">
+                            <div class="fs-3 mb-1">🖥️</div>
+                            <div class="fw-bold small text-success">3. Servidor Web</div>
+                            <div class="font-monospace small text-dark fw-semibold mt-1" id="dnsServerTxt">Apache / Nginx / IIS</div>
+                            <div class="small text-secondary mt-1" style="font-size:0.75rem;">Conexão TCP na Porta 80/443.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             FASE 02: ANATOMIA DA URL (ABSOLUTA VS RELATIVA)
+             ========================================================= -->
+        <div class="slide-card" data-title="ANATOMIA DA URL">
+            <span class="fase-badge">FASE 02 DE 11 • ENDEREÇAMENTO UNIVERSAL</span>
+            <h2 class="h3 fw-bold mb-2">URI e URL: Como Encontrar Qualquer Arquivo na Web</h2>
+            <p class="small text-secondary">A <strong>URL</strong> (<em>Uniform Resource Locator</em>) é o tipo de URI usado na Web: <code>protocolo + domínio + [:porta] + caminho + [?consulta]</code>. Clique em cada bloco colorido abaixo para inspecionar:</p>
+
+            <div class="simulador-box">
+                <div class="url-bar-mock mb-3">
+                    <i class="bi bi-lock-fill text-success me-1"></i>
+                    <button class="url-part-btn up-proto active" id="btnUrlProto" onclick="inspecionarURL('proto')">https://</button>
+                    <button class="url-part-btn up-host" id="btnUrlHost" onclick="inspecionarURL('host')">www.inf.ufpr.br</button>
+                    <button class="url-part-btn up-port" id="btnUrlPort" onclick="inspecionarURL('port')">:80</button>
+                    <button class="url-part-btn up-path" id="btnUrlPath" onclick="inspecionarURL('path')">/elias/fundresd</button>
+                    <button class="url-part-btn up-query" id="btnUrlQuery" onclick="inspecionarURL('query')">?aula=http</button>
+                </div>
+
+                <div class="glass-subcard mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="font-monospace text-primary" id="urlInfoTitle">Protocolo / Esquema (http://, https://, ftp://)</strong>
+                        <span class="badge bg-light text-dark border font-monospace" id="urlInfoBadge">Obrigatório</span>
+                    </div>
+                    <p class="small text-dark mb-0" id="urlInfoDesc">Define qual protocolo será usado na transferência. Exemplos: <code>http://</code> (padrão), <code>https://</code> (seguro/criptografado) e <code>ftp://</code> (transferência de arquivos).</p>
+                </div>
+
+                <div class="row g-2 align-items-stretch">
+                    <div class="col-md-6">
+                        <div class="glass-subcard h-100" style="border-left: 4px solid #f59e0b;">
+                            <span class="badge bg-warning text-dark mb-1">URL Absoluta</span>
+                            <div class="font-monospace small text-dark fw-bold">https://www.inf.ufpr.br/elias/fundresd</div>
+                            <p class="small text-secondary mb-0 mt-1">Traz o endereço completo (com protocolo e host). Usada para apontar para <strong>outros sites</strong>.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-subcard h-100" style="border-left: 4px solid #16a34a;">
+                            <span class="badge bg-success mb-1">URL Relativa</span>
+                            <div class="font-monospace small text-success fw-bold">/elias/fundresd</div>
+                            <p class="small text-secondary mb-0 mt-1">Omite o host pois o browser já sabe em qual servidor está. Padrão para links internos no Front-End!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             FASE 03: HTTP EM ASCII & STATELESS
+             ========================================================= -->
+        <div class="slide-card" data-title="HTTP: ASCII E STATELESS">
+            <span class="fase-badge">FASE 03 DE 11 • COMO O HTTP CONVERSA</span>
+            <h2 class="h3 fw-bold mb-2">Texto Puro (ASCII) e Arquitetura <em>Stateless</em></h2>
+            <p class="small text-secondary">Toda a conversa HTTP acontece em <strong>formato ASCII (texto puro)</strong> com comandos simples em inglês sobre TCP (porta 80). Além disso, o HTTP é <strong>Stateless (sem estado)</strong>: cada pedido é autocontido e o servidor não guarda memória automática do pedido anterior.</p>
+
+            <div class="simulador-box">
+                <div class="row g-3 align-items-start">
+                    <div class="col-md-5">
+                        <div class="small fw-bold text-dark mb-2">Teste o comportamento Stateless na sequência:</div>
+                        <div class="d-grid gap-2">
+                            <button class="glass-btn glass-btn-primary text-start" onclick="chatStateless(1)">
+                                <span class="badge bg-white text-primary me-1">1º</span> "Oi servidor, meu nome é Ana!"
+                            </button>
+                            <button class="glass-btn text-start" onclick="chatStateless(2)">
+                                <span class="badge bg-warning text-dark me-1">2º</span> "Qual é o meu nome?" (Sem contexto)
+                            </button>
+                            <button class="glass-btn text-start" onclick="chatStateless(3)">
+                                <span class="badge bg-success me-1">3º</span> "Qual meu nome?" + <code>Cookie: user=Ana</code>
+                            </button>
+                            <button class="glass-btn text-start text-secondary" onclick="chatStateless(0)">
+                                <i class="bi bi-arrow-counterclockwise"></i> Limpar Conversa
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="p-3 bg-light border" style="min-height: 205px; border-color: rgba(15,23,42,0.16) !important;" id="statelessChatBox">
+                            <div class="chat-bubble chat-server">🖥️ <strong>Servidor HTTP (Stateless):</strong> Estou pronto na porta 80! Envie os pedidos ao lado na ordem (1 → 2 → 3) para entender por que preciso de cabeçalhos ou cookies para "lembrar" de você.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             FASE 04: ANATOMIA DO PEDIDO HTTP COMPLETO
+             ========================================================= -->
+        <div class="slide-card" data-title="ANATOMIA DO PEDIDO HTTP">
+            <span class="fase-badge">FASE 04 DE 11 • DISSECANDO A REQUISIÇÃO</span>
+            <h2 class="h3 fw-bold mb-2">As 4 Partes de um Pedido HTTP Completo</h2>
+            <p class="small text-secondary">O pedido HTTP é invisível para o usuário comum, mas o navegador o envia sempre em 4 partes: <strong>Método</strong>, <strong>URI</strong> (sem o host), <strong>Versão</strong> e <strong>Informações Adicionais (Cabeçalhos)</strong>. Clique em cada linha abaixo:</p>
+
+            <div class="simulador-box">
+                <div class="row g-3 align-items-stretch">
+                    <div class="col-md-7">
+                        <button class="http-line-btn active" id="reqL1" onclick="inspecionarReq(1)">
+                            <span class="text-primary fw-bold">GET</span> <span class="text-success fw-bold">/internet/index.html</span> <span class="text-danger fw-bold">HTTP/1.1</span>
+                        </button>
+                        <button class="http-line-btn" id="reqL2" onclick="inspecionarReq(2)">
+                            <strong class="text-primary">Host:</strong> www.inf.ufpr.br
+                        </button>
+                        <button class="http-line-btn" id="reqL3" onclick="inspecionarReq(3)">
+                            <strong class="text-primary">User-Agent:</strong> Mozilla/5.0 (Windows NT; Chrome/128)
+                        </button>
+                        <button class="http-line-btn" id="reqL4" onclick="inspecionarReq(4)">
+                            <strong class="text-primary">Accept:</strong> text/html, image/png, image/jpeg, */*
+                        </button>
+                        <button class="http-line-btn" id="reqL5" onclick="inspecionarReq(5)">
+                            <strong class="text-primary">Accept-Charset:</strong> utf-8, iso-8859-1
+                        </button>
+                        <button class="http-line-btn mb-0" id="reqL6" onclick="inspecionarReq(6)">
+                            <strong class="text-primary">Accept-Encoding:</strong> gzip &nbsp;|&nbsp; <strong class="text-primary">Accept-Language:</strong> pt-BR
+                        </button>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="glass-subcard h-100" style="border-left: 4px solid var(--accent);">
+                            <span class="badge bg-primary font-monospace mb-2" id="reqBadge">LINHA DE PEDIDO</span>
+                            <h4 class="h6 fw-bold text-dark" id="reqTitle">Método + URI + Versão HTTP</h4>
+                            <p class="small text-secondary mb-0" id="reqDesc">A primeira linha reúne 3 das 4 partes básicas: o <strong>Método</strong> (<code>GET</code> = buscar), a <strong>URI relativa</strong> (<code>/internet/index.html</code>) e a <strong>Versão</strong> do protocolo suportada pelo navegador (<code>HTTP/1.1</code> ou <code>1.0</code>).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             FASE 05: OS MÉTODOS HTTP (GET, HEAD, POST, PUT, DELETE)
+             ========================================================= -->
+        <div class="slide-card" data-title="MÉTODOS HTTP (CRUD WEB)">
+            <span class="fase-badge">FASE 05 DE 11 • LABORATÓRIO DE MÉTODOS HTTP</span>
+            <h2 class="h3 fw-bold mb-2">Os 5 Principais Métodos HTTP na Prática</h2>
+            <p class="small text-secondary">O método define <strong>qual ação</strong> será aplicada ao recurso indicado pela URI. Teste os 5 métodos abaixo contra um servidor simulado e veja o que muda nos arquivos e na resposta:</p>
+
+            <div class="simulador-box">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button class="glass-btn glass-btn-primary btn-sm" onclick="execMetodo('GET')">GET (Ler)</button>
+                    <button class="glass-btn btn-sm" onclick="execMetodo('HEAD')">HEAD (Só Metadados)</button>
+                    <button class="glass-btn btn-sm text-success" onclick="execMetodo('POST')">POST (Enviar Dados)</button>
+                    <button class="glass-btn btn-sm text-warning" onclick="execMetodo('PUT')">PUT (Gravar/Substituir)</button>
+                    <button class="glass-btn btn-sm text-danger" onclick="execMetodo('DELETE')">DELETE (Apagar)</button>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="glass-subcard h-100">
+                            <div class="small font-monospace text-primary fw-bold mb-2">📂 Arquivos no Servidor:</div>
+                            <ul class="list-unstyled font-monospace small mb-0" id="serverFilesList">
+                                <li class="mb-1 text-dark">📄 /index.html (2.4 KB)</li>
+                                <li class="mb-1 text-dark">🖼️ /logo.png (18 KB)</li>
+                                <li class="text-dark">📝 /recado.txt (120 B)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="console-box mb-2" id="metodoConsole">Clique em um dos 5 métodos acima para disparar a ação HTTP no servidor!</div>
+                        <div class="small text-dark" id="metodoExplicacao"><strong>Dica:</strong> Note como <code>HEAD</code> não retorna o corpo do arquivo, economizando dados.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             FASE 06: ANATOMIA DA RESPOSTA HTTP
+             ========================================================= -->
+        <div class="slide-card" data-title="ANATOMIA DA RESPOSTA HTTP">
+            <span class="fase-badge">FASE 06 DE 11 • O QUE O SERVIDOR DEVOLVE</span>
+            <h2 class="h3 fw-bold mb-2">As 3 Partes de uma Resposta HTTP Completa</h2>
+            <p class="small text-secondary">Toda resposta HTTP possui: <strong>1. Linha de Status</strong>, <strong>2. Cabeçalhos (Metainformação / MIME)</strong>, uma <strong>linha em branco</strong> separadora e <strong>3. O Corpo (a informação requisitada)</strong>. Clique nos blocos à esquerda para inspecionar:</p>
+
+            <div class="simulador-box">
+                <div class="row g-3 align-items-stretch">
+                    <div class="col-md-7">
+                        <button class="http-line-btn active" id="resB1" onclick="inspecionarRes(1)">
+                            <span class="text-success fw-bold">HTTP/1.1 200 OK</span>
+                        </button>
+                        <button class="http-line-btn" id="resB2" onclick="inspecionarRes(2)">
+                            Date: Tue, 01 Dec 2026 11:15:00 GMT<br>
+                            Server: Apache/2.4.58<br>
+                            <span class="text-primary fw-bold">Content-Type: text/html</span><br>
+                            Last-Modified: Mon, 30 Nov 2026 18:00:00 GMT<br>
+                            Content-Length: 92
+                        </button>
+                        <button class="http-line-btn text-center text-warning fw-bold" id="resB3" onclick="inspecionarRes(3)" style="border-style: dashed;">
+                            [ ↵ LINHA EM BRANCO OBRIGATÓRIA ]
+                        </button>
+                        <button class="http-line-btn mb-0" id="resB4" onclick="inspecionarRes(4)">
+                            &lt;html&gt;<br>
+                            &nbsp;&nbsp;&lt;head&gt;&lt;title&gt;Navegando na Web&lt;/title&gt;&lt;/head&gt;<br>
+                            &nbsp;&nbsp;&lt;body&gt;&lt;h1&gt;Olá, Front-End!&lt;/h1&gt;&lt;/body&gt;<br>
+                            &lt;/html&gt;
+                        </button>
+                    </div>
+                    <div class="col-md-5 d-flex flex-column justify-content-between gap-2">
+                        <div class="glass-subcard flex-grow-1" style="border-left: 4px solid #16a34a;">
+                            <span class="badge bg-success font-monospace mb-2" id="resBadge">1. LINHA DE STATUS</span>
+                            <h4 class="h6 fw-bold text-dark" id="resTitle">Versão + Código + Frase</h4>
+                            <p class="small text-secondary mb-0" id="resDesc">Indica imediatamente se o pedido deu certo ou falhou. Traz a versão do HTTP (<code>HTTP/1.1</code>), o código numérico (<code>200</code>) e uma frase curta (<code>OK</code> ou <code>Document follows</code>).</p>
+                        </div>
+                        <div class="mini-browser">
+                            <div class="mini-browser-top">
+                                <span class="mb-sq bg-danger"></span><span class="mb-sq bg-warning"></span><span class="mb-sq bg-success"></span>
+                                <span class="ms-1">Visualização no Navegador</span>
+                            </div>
+                            <div class="p-2 px-3">
+                                <div class="fw-bold fs-6 text-dark">Olá, Front-End!</div>
+                                <div class="text-muted" style="font-size:0.72rem;">(O usuário só vê o Corpo HTML renderizado!)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             FASE 07: CÓDIGOS DE STATUS HTTP
+             ========================================================= -->
+        <div class="slide-card" data-title="CÓDIGOS DE STATUS HTTP">
+            <span class="fase-badge">FASE 07 DE 11 • O SEMÁFORO DA WEB</span>
+            <h2 class="h3 fw-bold mb-2">Códigos de Status: 200, 304, 401, 403, 404 e 500</h2>
+            <p class="small text-secondary">Os códigos de 3 dígitos dizem ao navegador (e ao desenvolvedor Front-End!) o resultado exato da requisição. Clique nos cenários abaixo para simular a resposta no navegador:</p>
+
+            <div class="simulador-box">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <div class="d-grid gap-2">
+                            <button class="status-btn active" id="st200" onclick="simularStatus(200)"><span class="text-success">200 OK</span> — Página encontrada</button>
+                            <button class="status-btn" id="st304" onclick="simularStatus(304)"><span class="text-primary">304 Not Modified</span> — Usar Cache</button>
+                            <button class="status-btn" id="st401" onclick="simularStatus(401)"><span class="text-warning">401 Unauthorized</span> — Requer Login</button>
+                            <button class="status-btn" id="st403" onclick="simularStatus(403)"><span class="text-warning">403 Forbidden</span> — Acesso Proibido</button>
+                            <button class="status-btn" id="st404" onclick="simularStatus(404)"><span class="text-danger">404 Not Found</span> — Não Encontrado</button>
+                            <button class="status-btn" id="st500" onclick="simularStatus(500)"><span class="text-danger">500 Server Error</span> — Falha no Servidor</button>
+                        </div>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="mini-browser h-100 d-flex flex-column">
+                            <div class="mini-browser-top">
+                                <span class="mb-sq bg-danger"></span><span class="mb-sq bg-warning"></span><span class="mb-sq bg-success"></span>
+                                <span class="ms-2" id="stUrl">https://site.com/home</span>
+                            </div>
+                            <div class="p-4 text-center flex-grow-1 d-flex flex-column justify-content-center align-items-center">
+                                <div class="display-4 fw-extrabold font-monospace mb-1" id="stBigCode" style="color:#16a34a;">200</div>
+                                <h4 class="h5 fw-bold text-dark mb-2" id="stBigTitle">OK (Document follows)</h4>
+                                <p class="small text-secondary mb-3" id="stBigDesc" style="max-width: 380px;">Pedido bem-sucedido! O servidor localizou o recurso e enviou o documento HTML completo no corpo da resposta.</p>
+                                <span class="badge bg-light text-dark border font-monospace" id="stFamily">Família 2xx • Sucesso</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             FASE 08: TIPOS MIME (CONTENT-TYPE)
+             ========================================================= -->
+        <div class="slide-card" data-title="TIPOS MIME (CONTENT-TYPE)">
+            <span class="fase-badge">FASE 08 DE 11 • COMO O BROWSER INTERPRETA ARQUIVOS</span>
+            <h2 class="h3 fw-bold mb-2">Tipos MIME: O Manual de Instruções do Arquivo</h2>
+            <p class="small text-secondary">Ao localizar um arquivo, o servidor consulta sua extensão (<code>.html</code>, <code>.jpg</code>, <code>.zip</code>) em uma tabela <strong>MIME</strong> (<em>Multipurpose Internet Mail Extensions</em>) e envia o cabeçalho <code>Content-Type</code>. Escolha um arquivo e teste o que acontece:</p>
+
+            <div class="simulador-box">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button class="glass-btn glass-btn-primary btn-sm" onclick="simularMIME('html')">pagina.html</button>
+                    <button class="glass-btn btn-sm" onclick="simularMIME('txt')">notas.txt</button>
+                    <button class="glass-btn btn-sm" onclick="simularMIME('jpg')">foto.jpeg</button>
+                    <button class="glass-btn btn-sm" onclick="simularMIME('gif')">animacao.gif</button>
+                    <button class="glass-btn btn-sm" onclick="simularMIME('zip')">projeto.zip</button>
+                    <button class="glass-btn btn-sm text-danger ms-auto" onclick="simularMIME('bug')">
+                        <i class="bi bi-bug-fill"></i> Sabotar HTML como text/plain
+                    </button>
+                </div>
+
+                <div class="row g-3 align-items-stretch">
+                    <div class="col-md-5">
+                        <div class="console-box h-100" id="mimeHeaderBox">HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 128
+
+&lt;h1 style="color:#0284c7"&gt;Olá Web!&lt;/h1&gt;
+&lt;p&gt;Página renderizada!&lt;/p&gt;</div>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="mini-browser h-100">
+                            <div class="mini-browser-top">
+                                <span class="mb-sq bg-danger"></span><span class="mb-sq bg-warning"></span><span class="mb-sq bg-success"></span>
+                                <span class="ms-2" id="mimeFileLabel">pagina.html • MIME: text/html</span>
+                            </div>
+                            <div class="p-3" id="mimePreview" style="min-height: 125px;">
+                                <h3 class="h5 fw-bold mb-1" style="color:#0284c7;">Olá Web!</h3>
+                                <p class="small text-secondary mb-0">Como o servidor enviou <code>text/html</code>, o navegador interpreta as tags e exibe o visual formatado.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             FASE 09: NEGOCIAÇÃO DE CONTEÚDO & REQUISIÇÕES CONDICIONAIS
+             ========================================================= -->
+        <div class="slide-card" data-title="NEGOCIAÇÃO & CONDICIONAIS">
+            <span class="fase-badge">FASE 09 DE 11 • CONVERSA INTELIGENTE</span>
+            <h2 class="h3 fw-bold mb-2">Negociação de Parâmetros e <code>If-Modified-Since</code></h2>
+            <p class="small text-secondary">O navegador pode negociar preferências (idioma, compressão, formatos aceitos) e fazer <strong>requisições condicionais</strong> para baixar a página apenas se ela foi alterada depois de certa data. Configure o pedido e teste:</p>
+
+            <div class="simulador-box">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-5">
+                        <label class="small text-primary fw-bold mb-1">1. Idioma preferido (Accept-Language):</label>
+                        <select class="form-select form-select-sm bg-white text-dark border-secondary mb-2" id="negLang" onchange="simularNegociacao()">
+                            <option value="pt">pt-BR (Português)</option>
+                            <option value="en">en-US (Inglês)</option>
+                            <option value="es">es (Espanhol)</option>
+                        </select>
+
+                        <label class="small text-dark fw-bold mb-1">2. Compressão (Accept-Encoding):</label>
+                        <select class="form-select form-select-sm bg-white text-dark border-secondary mb-2" id="negEnc" onchange="simularNegociacao()">
+                            <option value="gzip">gzip (Compactado — mais leve)</option>
+                            <option value="identity">identity (Sem compactação)</option>
+                        </select>
+
+                        <label class="small text-success fw-bold mb-1">3. Requisição Condicional (If-Modified-Since):</label>
+                        <select class="form-select form-select-sm bg-white text-dark border-secondary" id="negMod" onchange="simularNegociacao()">
+                            <option value="changed">Página FOI alterada no servidor</option>
+                            <option value="same">Página NÃO mudou desde a data do cache</option>
+                        </select>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="console-box" id="negResultBox"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             FASE 10: TCP PERSISTENTE, WEB CACHE & PROXY
+             ========================================================= -->
+        <div class="slide-card" data-title="TCP PERSISTENTE, CACHE & PROXY">
+            <span class="fase-badge">FASE 10 DE 11 • PERFORMANCE NA WEB</span>
+            <h2 class="h3 fw-bold mb-2">Conexões Persistentes, Proxy Web e Caching</h2>
+            <p class="small text-secondary">Uma página real carrega dezenas de arquivos (HTML, CSS, JS, fotos). Veja como <strong>Conexões TCP Persistentes</strong>, <strong>Web Caches</strong> (no browser) e <strong>Proxies Web</strong> (intermediários configurados) derrubam a latência e aliviam o servidor:</p>
+
+            <div class="simulador-box">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button class="glass-btn btn-sm text-danger" onclick="simularPerf('antigo')">
+                        1. HTTP/1.0 (5 Conexões TCP, sem Cache)
+                    </button>
+                    <button class="glass-btn btn-sm text-warning" onclick="simularPerf('persistente')">
+                        2. HTTP/1.1 (1 Conexão TCP Persistente)
+                    </button>
+                    <button class="glass-btn glass-btn-primary btn-sm" onclick="simularPerf('cache')">
+                        3. Web Cache / Proxy (Cache HIT)
+                    </button>
+                </div>
+
+                <div class="perf-bar-bg mb-2">
+                    <div class="perf-bar-fill" id="perfBarFill" style="width: 0%; background: #0284c7;">0 ms</div>
+                </div>
+                <div class="console-box mb-2" id="perfLog">Clique em um dos 3 cenários acima para simular o carregamento de 1 HTML + 1 CSS + 3 Imagens!</div>
+
+                <div class="glass-subcard small text-secondary" style="border-left: 4px solid #f59e0b;">
+                    <strong class="text-dark"><i class="bi bi-exclamation-circle text-warning me-1"></i> O Dilema do Cache:</strong>
+                    Se uma página ficar em cache por <strong>tempo demais</strong>, fica obsoleta (<em>stale</em>); se expirar <strong>rápido demais</strong>, gera tráfego desnecessário no servidor.
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             FASE 11: PORTAL DE CONCLUSÃO
+             ========================================================= -->
+        <div class="slide-card" data-title="MISSÃO CONCLUÍDA!">
+            <div class="finish-portal-box">
+                <div class="display-3 mb-2">🌐🏆</div>
+                <span class="fase-badge">FASE FINAL • 10 LABORATÓRIOS DOMINADOS</span>
+                <h2 class="h2 fw-extrabold text-dark mb-2">Parabéns! Você Dominou Como a Internet Funciona!</h2>
+                <p class="text-secondary mb-4" style="max-width: 650px; margin: 0 auto;">
+                    Você atravessou todas as 10 estações da Web: <strong>DNS</strong>, <strong>URLs</strong>, <strong>Stateless</strong>, <strong>Pedido e Resposta HTTP</strong>, <strong>Métodos (GET/HEAD/POST/PUT/DELETE)</strong>, <strong>Códigos de Status</strong>, <strong>Tipos MIME</strong>, <strong>Negociação</strong>, <strong>TCP Persistente</strong>, <strong>Proxy</strong> e <strong>Cache</strong>!
+                </p>
+
+                <div class="d-flex justify-content-center gap-3 mb-4 flex-wrap">
+                    <div class="px-4 py-2 bg-white border text-warning font-monospace fw-bold">
+                        ⭐ 100% XP Completo
+                    </div>
+                    <div class="px-4 py-2 bg-white border text-primary font-monospace fw-bold">
+                        💰 +220 Moedas Conquistadas
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <button class="glass-btn px-4 py-2" onclick="fecharModalAula()">
+                        <i class="bi bi-patch-question"></i> Fazer o Quiz (8 Questões)
+                    </button>
+                    <a href="index.html#trilha-frontend" class="next-lesson-cta">
+                        <span>Voltar à Divisão Front-End</span>
+                        <i class="bi bi-grid-fill"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide-nav-bar">
+            <button class="glass-btn px-3" id="btnPrevSlide" onclick="mudarSlide(-1)" disabled><i class="bi bi-arrow-left"></i> Fase Anterior</button>
+            <span class="font-monospace small fw-bold text-secondary" id="indicadorSlide">Fase 1 de 11</span>
+            <button class="glass-btn glass-btn-primary px-3" id="btnNextSlide" onclick="mudarSlide(1)">Próxima Fase <i class="bi bi-arrow-right"></i></button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+<script>
+function abrirModalAula() {
+    document.getElementById('aulaModal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    atualizarBarraRPG();
+    simularNegociacao();
+}
+function fecharModalAula() {
+    document.getElementById('aulaModal').style.display = 'none';
+    document.body.style.overflow = '';
+    if (document.fullscreenElement) document.exitFullscreen();
+}
+function aulaModalFS() {
+    var modal = document.getElementById('aulaModal');
+    if (!document.fullscreenElement) modal.requestFullscreen();
+    else document.exitFullscreen();
+}
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !document.fullscreenElement) fecharModalAula();
+    if (document.getElementById('aulaModal').style.display === 'flex') {
+        if (e.key === 'ArrowRight') mudarSlide(1);
+        if (e.key === 'ArrowLeft') mudarSlide(-1);
+    }
+});
+
+var aulaZoomNivel = 100;
+function aulaFonte(dir) {
+    var novo = aulaZoomNivel + dir * 10;
+    if (novo < 70 || novo > 150) return;
+    aulaZoomNivel = novo;
+    document.getElementById('slideDeckArea').style.zoom = aulaZoomNivel / 100;
+    document.getElementById('aulaFonteVal').textContent = aulaZoomNivel + '%';
+}
+
+var slideAtual = 0;
+var slides = document.querySelectorAll('.slide-card');
+var nodes = document.querySelectorAll('#rpgNodesList .rpg-node');
+
+function mudarSlide(dir) { irParaSlide(slideAtual + dir); }
+
+function irParaSlide(index) {
+    if (index < 0 || index >= slides.length) return;
+    slides[slideAtual].classList.remove('active');
+    slideAtual = index;
+    slides[slideAtual].classList.add('active');
+    atualizarBarraRPG();
+}
+
+function atualizarBarraRPG() {
+    var total = slides.length;
+    var pctTrilha = total > 1 ? (slideAtual / (total - 1)) * 100 : 0;
+    var pctXP = Math.round(((slideAtual + 1) / total) * 100);
+
+    document.getElementById('rpgTrackFill').style.width = pctTrilha + '%';
+    var walker = document.getElementById('mcWalker');
+    walker.style.left = pctTrilha + '%';
+    walker.classList.remove('jumping');
+    void walker.offsetWidth;
+    walker.classList.add('jumping');
+
+    nodes.forEach(function(n, i) {
+        n.classList.remove('completed', 'current');
+        if (i < slideAtual) n.classList.add('completed');
+        else if (i === slideAtual) n.classList.add('current');
+    });
+
+    var numStr = (slideAtual + 1) < 10 ? '0' + (slideAtual + 1) : (slideAtual + 1);
+    document.getElementById('rpgPhaseNum').textContent = numStr;
+    document.getElementById('rpgPhaseName').textContent = slides[slideAtual].dataset.title;
+    document.getElementById('topSlideCount').textContent = (slideAtual + 1) + ' / ' + total;
+    document.getElementById('indicadorSlide').textContent = 'Fase ' + (slideAtual + 1) + ' de ' + total;
+
+    document.getElementById('rpgXpFill').style.width = pctXP + '%';
+    document.getElementById('rpgCoinVal').textContent = (slideAtual + 1) * 20;
+
+    var isFirst = (slideAtual === 0);
+    var isLast = (slideAtual === total - 1);
+    document.getElementById('btnPrevSlide').disabled = isFirst;
+    document.getElementById('topBtnPrev').disabled = isFirst;
+    document.getElementById('btnNextSlide').disabled = isLast;
+    document.getElementById('topBtnNext').disabled = isLast;
+}
+
+// ===== FASE 01: SIMULADOR DNS =====
+var dnsTimers = [];
+function simularDNS(alvo) {
+    dnsTimers.forEach(clearTimeout);
+    dnsTimers = [];
+    var mapa = {
+        ufpr: { dom: 'www.inf.ufpr.br', ip: '200.17.202.1', srv: 'Apache HTTP Server (Porta 443)' },
+        pr:   { dom: 'www.escola.pr.gov.br', ip: '200.189.113.45', srv: 'Nginx Web Server (Porta 443)' },
+        shop: { dom: 'loja.meusite.com', ip: '104.21.48.190', srv: 'Microsoft IIS (Porta 80)' }
+    };
+    var d = mapa[alvo];
+    ['dnsStep1', 'dnsStep2', 'dnsStep3'].forEach(function(id) { document.getElementById(id).classList.remove('lit'); });
+    document.getElementById('dnsDomainTxt').textContent = d.dom;
+    document.getElementById('dnsIpTxt').textContent = 'Consultando DNS...';
+    document.getElementById('dnsServerTxt').textContent = 'Aguardando IP...';
+
+    document.getElementById('dnsStep1').classList.add('lit');
+    dnsTimers.push(setTimeout(function() {
+        document.getElementById('dnsStep2').classList.add('lit');
+        document.getElementById('dnsIpTxt').textContent = 'IP: ' + d.ip;
+    }, 450));
+    dnsTimers.push(setTimeout(function() {
+        document.getElementById('dnsStep3').classList.add('lit');
+        document.getElementById('dnsServerTxt').textContent = d.srv;
+    }, 950));
+}
+
+// ===== FASE 02: DISSECADOR DE URL =====
+function inspecionarURL(parte) {
+    ['Proto', 'Host', 'Port', 'Path', 'Query'].forEach(function(p) {
+        document.getElementById('btnUrl' + p).classList.remove('active');
+    });
+    var mapa = {
+        proto: { btn: 'btnUrlProto', title: 'Protocolo / Esquema (http://, https://, ftp://)', badge: 'Obrigatório na URL Absoluta', desc: 'Indica qual protocolo será usado na comunicação. HTTP trafega texto puro; HTTPS adiciona criptografia; FTP transfere arquivos.' },
+        host:  { btn: 'btnUrlHost',  title: 'Nome de Domínio / Host (www.inf.ufpr.br)', badge: 'Identifica o Servidor', desc: 'Nome amigável do computador servidor onde o site está hospedado (traduzido para IP pelo DNS).' },
+        port:  { btn: 'btnUrlPort',  title: 'Porta TCP (:80)', badge: 'Opcional', desc: 'Porta padrão do HTTP é 80 (HTTPS é 443). Só precisa aparecer na URL se o servidor rodar em outra porta (ex: :3000 no desenvolvimento local).' },
+        path:  { btn: 'btnUrlPath',  title: 'Path / Caminho (/elias/fundresd)', badge: 'Caminho do Recurso', desc: 'Indica os diretórios e o arquivo ou rota solicitada dentro do servidor Web.' },
+        query: { btn: 'btnUrlQuery', title: 'Consulta / Query String (?aula=http)', badge: 'Opcional', desc: 'Envia parâmetros extras no formato chave=valor após o sinal de interrogação (muito usado em buscas e filtros).' }
+    };
+    var it = mapa[parte];
+    document.getElementById(it.btn).classList.add('active');
+    document.getElementById('urlInfoTitle').textContent = it.title;
+    document.getElementById('urlInfoBadge').textContent = it.badge;
+    document.getElementById('urlInfoDesc').textContent = it.desc;
+}
+
+// ===== FASE 03: STATELESS CHAT =====
+function chatStateless(passo) {
+    var box = document.getElementById('statelessChatBox');
+    if (passo === 0) {
+        box.innerHTML = '<div class="chat-bubble chat-server">🖥️ <strong>Servidor HTTP (Stateless):</strong> Conversa reiniciada! Envie os pedidos 1, 2 e 3.</div>';
+        return;
+    }
+    var msgs = {
+        1: [
+            '💻 <strong>Cliente:</strong> POST /ola → "Oi servidor, meu nome é Ana!"',
+            '🖥️ <strong>Servidor:</strong> 200 OK — "Prazer, Ana!" <em>(Conexão fechada. Memória apagada!)</em>'
+        ],
+        2: [
+            '💻 <strong>Cliente:</strong> GET /meu-nome → "Qual é o meu nome?"',
+            '🖥️ <strong>Servidor:</strong> 400 — "Desculpe, não faço ideia! Sou <strong>Stateless</strong> e não lembro do pedido anterior."'
+        ],
+        3: [
+            '💻 <strong>Cliente:</strong> GET /meu-nome + Header <code>Cookie: user=Ana</code>',
+            '🖥️ <strong>Servidor:</strong> 200 OK — "Agora sim! Como você enviou o cabeçalho Cookie junto, sei que você é a Ana!"'
+        ]
+    };
+    box.innerHTML += '<div class="chat-bubble chat-client">' + msgs[passo][0] + '</div>';
+    box.innerHTML += '<div class="chat-bubble chat-server">' + msgs[passo][1] + '</div>';
+    box.scrollTop = box.scrollHeight;
+}
+
+// ===== FASE 04: INSPETOR DE PEDIDO HTTP =====
+function inspecionarReq(n) {
+    for (var i = 1; i <= 6; i++) document.getElementById('reqL' + i).classList.toggle('active', i === n);
+    var info = {
+        1: ['PARTES 1, 2 E 3', 'Método + URI + Versão HTTP', 'Define a ação (GET), o recurso solicitado (/internet/index.html — sem repetir o endereço do servidor) e a versão do protocolo (HTTP/1.1).'],
+        2: ['CABEÇALHO HOST', 'Host: www.inf.ufpr.br', 'Obrigatório no HTTP/1.1! Permite que um único servidor físico hospede vários domínios diferentes no mesmo endereço IP.'],
+        3: ['USER-AGENT', 'Identificação do Navegador', 'Informa ao servidor qual browser e sistema operacional estão fazendo o pedido (ex: Chrome no Windows, Safari no iOS).'],
+        4: ['ACCEPT', 'Tipos de Documentos Aceitos', 'Lista os tipos MIME que o navegador consegue exibir (HTML, imagens PNG/JPEG, etc.). O "*/*" significa "aceito qualquer outro tipo".'],
+        5: ['ACCEPT-CHARSET', 'Conjunto de Caracteres', 'Indica quais tabelas de caracteres (como UTF-8 para acentos do português) o navegador suporta corretamente.'],
+        6: ['ENCODING & LANGUAGE', 'Compressão e Idioma Preferido', 'Accept-Encoding: gzip avisa que o browser sabe descompactar respostas mais leves; Accept-Language: pt-BR pede a página em português.']
+    };
+    document.getElementById('reqBadge').textContent = info[n][0];
+    document.getElementById('reqTitle').textContent = info[n][1];
+    document.getElementById('reqDesc').textContent = info[n][2];
+}
+
+// ===== FASE 05: LABORATÓRIO DE MÉTODOS HTTP =====
+var arquivosSrv = ['/index.html (2.4 KB)', '/logo.png (18 KB)', '/recado.txt (120 B)'];
+function renderArquivos() {
+    var ul = document.getElementById('serverFilesList');
+    ul.innerHTML = arquivosSrv.map(function(f) { return '<li class="mb-1 text-dark">📄 ' + f + '</li>'; }).join('');
+}
+function execMetodo(m) {
+    var con = document.getElementById('metodoConsole');
+    var exp = document.getElementById('metodoExplicacao');
+    if (m === 'GET') {
+        con.textContent = '→ GET /recado.txt HTTP/1.1\n\n← HTTP/1.1 200 OK\nContent-Type: text/plain\nContent-Length: 24\n\n"Bem-vindo à aula HTTP!"';
+        exp.innerHTML = '<strong>GET:</strong> Busca e retorna o objeto completo (cabeçalhos + conteúdo do arquivo).';
+    } else if (m === 'HEAD') {
+        con.textContent = '→ HEAD /logo.png HTTP/1.1\n\n← HTTP/1.1 200 OK\nContent-Type: image/png\nContent-Length: 18432\nLast-Modified: Mon, 30 Nov 2026\n(Sem corpo! 0 bytes de imagem baixados)';
+        exp.innerHTML = '<strong>HEAD:</strong> Retorna <em>somente</em> informações sobre o objeto (tamanho, tipo, data), sem transferir o arquivo.';
+    } else if (m === 'POST') {
+        if (arquivosSrv.indexOf('/formulario.json (310 B)') === -1) arquivosSrv.push('/formulario.json (310 B)');
+        renderArquivos();
+        con.textContent = '→ POST /cadastro HTTP/1.1\nContent-Type: application/json\n\n{"aluno": "Lucas", "turma": "2A"}\n\n← HTTP/1.1 201 Created (Dados processados pelo script!)';
+        exp.innerHTML = '<strong>POST:</strong> Envia dados do navegador para serem processados por um script no servidor (ex: formulários e cadastros).';
+    } else if (m === 'PUT') {
+        if (arquivosSrv.indexOf('/backup.html (1.1 KB)') === -1) arquivosSrv.push('/backup.html (1.1 KB)');
+        renderArquivos();
+        con.textContent = '→ PUT /backup.html HTTP/1.1\nContent-Type: text/html\n\n<html>Cópia atualizada</html>\n\n← HTTP/1.1 200 OK (Arquivo salvo/substituído!)';
+        exp.innerHTML = '<strong>PUT:</strong> Envia uma cópia de um objeto/arquivo para ser armazenada ou substituída naquele caminho exato do servidor.';
+    } else if (m === 'DELETE') {
+        arquivosSrv = arquivosSrv.filter(function(f) { return f.indexOf('recado.txt') === -1; });
+        renderArquivos();
+        con.textContent = '→ DELETE /recado.txt HTTP/1.1\n\n← HTTP/1.1 200 OK\n(Arquivo /recado.txt removido do servidor!)';
+        exp.innerHTML = '<strong>DELETE:</strong> Apaga o objeto armazenado no servidor Web (requer permissão na prática).';
+    }
+}
+
+// ===== FASE 06: INSPETOR DE RESPOSTA HTTP =====
+function inspecionarRes(b) {
+    for (var i = 1; i <= 4; i++) document.getElementById('resB' + i).classList.toggle('active', i === b);
+    var info = {
+        1: ['1. LINHA DE STATUS', 'Versão + Código + Frase', 'Indica se o pedido teve sucesso ou erro. Traz a versão (HTTP/1.1), o código numérico (200) e uma frase curta (OK / Document follows).'],
+        2: ['2. METAINFORMAÇÃO (HEADERS)', 'Descrição do Arquivo Retornado', 'Informa a data (Date), o software servidor (Apache), o Tipo MIME (Content-Type: text/html), a última modificação e o tamanho em bytes (Content-Length).'],
+        3: ['SEPARADOR OBRIGATÓRIO', 'Linha em Branco', 'No protocolo HTTP, uma linha totalmente vazia marca o fim exato dos cabeçalhos e avisa que o conteúdo (corpo) começa na próxima linha.'],
+        4: ['3. CORPO DA RESPOSTA (BODY)', 'A Informação Requisitada', 'Contém o documento HTML (ou imagem/JSON) que o navegador vai interpretar e desenhar visualmente na tela para o usuário.']
+    };
+    document.getElementById('resBadge').textContent = info[b][0];
+    document.getElementById('resTitle').textContent = info[b][1];
+    document.getElementById('resDesc').textContent = info[b][2];
+}
+
+// ===== FASE 07: CÓDIGOS DE STATUS =====
+function simularStatus(cod) {
+    [200, 304, 401, 403, 404, 500].forEach(function(c) { document.getElementById('st' + c).classList.toggle('active', c === cod); });
+    var mapa = {
+        200: { url: 'https://site.com/home', color: '#16a34a', title: 'OK (Document follows)', desc: 'Pedido bem-sucedido! O servidor encontrou o recurso e devolveu o documento HTML completo.', fam: 'Família 2xx • Sucesso' },
+        304: { url: 'https://site.com/style.css', color: '#0284c7', title: 'Not Modified', desc: 'O arquivo não mudou desde a última visita! O servidor não reenvia o corpo e o navegador usa a cópia rápida do Cache.', fam: 'Família 3xx • Redirecionamento / Cache' },
+        401: { url: 'https://site.com/painel-notas', color: '#d97706', title: 'Unauthorized (Não Autorizado)', desc: 'A informação requisitada é de acesso restrito: o usuário precisa se autenticar (fazer login) primeiro.', fam: 'Família 4xx • Erro do Cliente' },
+        403: { url: 'https://site.com/pasta-privada/', color: '#d97706', title: 'Forbidden (Proibido)', desc: 'Acesso proibido pelo servidor! Mesmo autenticado, você não tem permissão para visualizar esse diretório.', fam: 'Família 4xx • Erro do Cliente' },
+        404: { url: 'https://site.com/pagna-errada', color: '#dc2626', title: 'Not Found (Não Encontrado)', desc: 'O erro mais famoso da Internet! O recurso não existe no servidor — geralmente causado por erro de digitação na URL ou link quebrado.', fam: 'Família 4xx • Erro do Cliente' },
+        500: { url: 'https://site.com/processar-login', color: '#dc2626', title: 'Internal Server Error', desc: 'Erro interno dentro do servidor Web! Muito comum quando um script do back-end falha ou o banco de dados cai.', fam: 'Família 5xx • Erro do Servidor' }
+    };
+    var m = mapa[cod];
+    document.getElementById('stUrl').textContent = m.url;
+    document.getElementById('stBigCode').textContent = cod;
+    document.getElementById('stBigCode').style.color = m.color;
+    document.getElementById('stBigTitle').textContent = m.title;
+    document.getElementById('stBigDesc').textContent = m.desc;
+    document.getElementById('stFamily').textContent = m.fam;
+}
+
+// ===== FASE 08: LABORATÓRIO MIME =====
+function simularMIME(tipo) {
+    var hdr = document.getElementById('mimeHeaderBox');
+    var lbl = document.getElementById('mimeFileLabel');
+    var prv = document.getElementById('mimePreview');
+    var dados = {
+        html: {
+            h: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1 style="color:#0284c7">Olá Web!</h1>\n<p>Página renderizada!</p>',
+            l: 'pagina.html • MIME: text/html',
+            p: '<h3 class="h5 fw-bold mb-1" style="color:#0284c7;">Olá Web!</h3><p class="small text-secondary mb-0">Como o servidor enviou <code>text/html</code>, o navegador interpreta as tags e exibe o visual formatado.</p>'
+        },
+        txt: {
+            h: 'HTTP/1.1 200 OK\nContent-Type: text/plain\n\nLista de compras:\n1. Cabo de rede\n2. Roteador Wi-Fi',
+            l: 'notas.txt • MIME: text/plain',
+            p: '<pre class="small mb-0 text-dark" style="font-family:monospace;">Lista de compras:\n1. Cabo de rede\n2. Roteador Wi-Fi</pre>'
+        },
+        jpg: {
+            h: 'HTTP/1.1 200 OK\nContent-Type: image/jpeg\nContent-Length: 45210\n\n[bytes da imagem JPEG...]',
+            l: 'foto.jpeg • MIME: image/jpeg',
+            p: '<div class="text-center"><div class="display-5">🏞️</div><div class="small text-secondary">O navegador decodifica os bytes e renderiza a fotografia JPEG na tela.</div></div>'
+        },
+        gif: {
+            h: 'HTTP/1.1 200 OK\nContent-Type: image/gif\nContent-Length: 19840\n\n[quadros da animação GIF...]',
+            l: 'animacao.gif • MIME: image/gif',
+            p: '<div class="text-center"><div class="display-5">🎞️</div><div class="small text-secondary">Com <code>image/gif</code>, o browser reproduz a sequência animada em loop.</div></div>'
+        },
+        zip: {
+            h: 'HTTP/1.1 200 OK\nContent-Type: application/zip\nContent-Length: 204800\n\n[arquivo binário compactado]',
+            l: 'projeto.zip • MIME: application/zip',
+            p: '<div class="p-2 bg-light border d-flex align-items-center gap-3"><i class="bi bi-file-earmark-zip-fill fs-2 text-primary"></i><div class="small"><strong>Download Iniciado!</strong><br><span class="text-secondary">Como o browser não exibe ZIP, ele abre a janela de salvar arquivo.</span></div></div>'
+        },
+        bug: {
+            h: 'HTTP/1.1 200 OK\nContent-Type: text/plain  <-- ERRADO!\n\n<h1 style="color:#0284c7">Olá Web!</h1>\n<p>Página renderizada!</p>',
+            l: 'pagina.html • MIME ERRADO: text/plain',
+            p: '<div class="font-monospace small text-danger">&lt;h1 style="color:#0284c7"&gt;Olá Web!&lt;/h1&gt;<br>&lt;p&gt;Página renderizada!&lt;/p&gt;</div><div class="small text-muted mt-2"><strong>Viu só?</strong> Mesmo sendo um arquivo <code>.html</code>, sem o MIME <code>text/html</code> o browser imprime o código cru na tela!</div>'
+        }
+    };
+    var d = dados[tipo];
+    hdr.textContent = d.h;
+    lbl.textContent = d.l;
+    prv.innerHTML = d.p;
+}
+
+// ===== FASE 09: NEGOCIAÇÃO & CONDICIONAIS =====
+function simularNegociacao() {
+    var lang = document.getElementById('negLang').value;
+    var enc = document.getElementById('negEnc').value;
+    var mod = document.getElementById('negMod').value;
+    var box = document.getElementById('negResultBox');
+
+    var textos = {
+        pt: '<h1>Bem-vindo ao Portal!</h1>',
+        en: '<h1>Welcome to the Portal!</h1>',
+        es: '<h1>¡Bienvenido al Portal!</h1>'
+    };
+
+    var req = '→ PEDIDO DO BROWSER:\nGET /portal.html HTTP/1.1\nAccept-Language: ' + lang + '\nAccept-Encoding: ' + enc + '\nIf-Modified-Since: Mon, 30 Nov 2026 10:00:00 GMT\n\n';
+    var res = '';
+    if (mod === 'same') {
+        res = '← RESPOSTA DO SERVIDOR:\nHTTP/1.1 304 Not Modified\n\n(Economia máxima! O servidor confirmou que nada mudou desde 30 Nov 2026 e não reenviou o HTML.)';
+    } else {
+        var bytes = enc === 'gzip' ? '42 bytes (compactado com gzip!)' : '128 bytes (texto sem compressão)';
+        res = '← RESPOSTA DO SERVIDOR:\nHTTP/1.1 200 OK\nContent-Language: ' + lang + '\nContent-Encoding: ' + enc + '\nContent-Length: ' + bytes + '\n\n' + textos[lang];
+    }
+    box.textContent = req + res;
+}
+
+// ===== FASE 10: PERFORMANCE (TCP PERSISTENTE, CACHE & PROXY) =====
+function simularPerf(modo) {
+    var bar = document.getElementById('perfBarFill');
+    var log = document.getElementById('perfLog');
+    bar.style.transition = 'none';
+    bar.style.width = '0%';
+    void bar.offsetWidth;
+
+    if (modo === 'antigo') {
+        bar.style.transition = 'width 1.3s ease';
+        bar.style.background = '#dc2626';
+        bar.style.width = '100%';
+        bar.textContent = '950 ms';
+        log.textContent = '[HTTP/1.0 • 5 Conexões TCP Separadas • Sem Cache]\n• Abre/fecha TCP #1 → index.html\n• Abre/fecha TCP #2 → style.css\n• Abre/fecha TCP #3, #4 e #5 → 3 imagens\nResultado: Alta latência e sobrecarga no servidor.';
+    } else if (modo === 'persistente') {
+        bar.style.transition = 'width 0.75s ease';
+        bar.style.background = '#d97706';
+        bar.style.width = '48%';
+        bar.textContent = '410 ms';
+        log.textContent = '[HTTP/1.1 • 1 Conexão TCP Persistente]\n• Abre 1 ÚNICA conexão TCP e transmite HTML, CSS e as 3 imagens pelo mesmo túnel!\n• O servidor informa Content-Length de cada item (ou usa "Connection: close" em páginas dinâmicas sem tamanho prévio).';
+    } else {
+        bar.style.transition = 'width 0.3s ease';
+        bar.style.background = '#16a34a';
+        bar.style.width = '18%';
+        bar.textContent = '95 ms';
+        log.textContent = '[Web Cache + Proxy Web • CACHE HIT!]\n• CSS e imagens já estavam salvos no cache local/Proxy.\n• Apenas 1 pedido condicional (If-Modified-Since) confirmou que o HTML não mudou.\nResultado: Latência mínima para o aluno e carga quase zero no servidor!';
+    }
+}
+
+function toggleSecao(id, btn) {
+    var corpo = document.getElementById(id);
+    var aberto = corpo.style.display === 'block';
+    corpo.style.display = aberto ? 'none' : 'block';
+    btn.classList.toggle('aberto', !aberto);
+}
+
+function verificarQuiz() {
+    var questoes = document.querySelectorAll('#secao-quiz .quiz-q');
+    var acertos = 0;
+    questoes.forEach(function(q) {
+        var idx = q.dataset.index;
+        var sel = q.querySelector('input[name="q' + idx + '"]:checked');
+        if (!sel) return;
+        var correto = sel.dataset.correct === 'true';
+        if (correto) acertos++;
+        q.querySelectorAll('.quiz-opcao').forEach(function(op) {
+            var inp = op.querySelector('input');
+            inp.disabled = true;
+            if (inp.dataset.correct === 'true') op.classList.add('correta');
+            else if (inp.checked) op.classList.add('errada');
+        });
+        q.querySelector('.quiz-explicacao').style.display = 'block';
+        q.classList.add(correto ? 'acertou' : 'errou');
+    });
+    var pct = Math.round((acertos / questoes.length) * 100);
+    var div = document.getElementById('quiz-resultado-geral');
+    div.style.display = 'block';
+    div.className = 'quiz-resultado ' + (pct >= 70 ? 'bom' : pct >= 40 ? 'medio' : 'ruim');
+    div.innerHTML = 'Você acertou <strong>' + acertos + ' de ' + questoes.length + '</strong> (' + pct + '%)!';
+}
+</script>
+</body>
+</html>
